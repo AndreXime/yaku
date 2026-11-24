@@ -11,6 +11,7 @@ class EverydayScreenTest {
         assertEquals("Catálogo", EverydayScreen.Catalog.title)
         assertEquals("Gerador de senhas", EverydayScreen.Passwords.title)
         assertEquals("Conversor", EverydayScreen.Converter.title)
+        assertEquals("Contas", EverydayScreen.Contas.title)
         assertEquals("Perfil", EverydayScreen.Profile.title)
     }
 }

@@ -6,5 +6,6 @@ sealed class EverydayScreen(val title: String) {
     data object Catalog : EverydayScreen("Catálogo")
     data object Passwords : EverydayScreen("Gerador de senhas")
     data object Converter : EverydayScreen("Conversor")
+    data object Contas : EverydayScreen("Contas")
     data object Profile : EverydayScreen("Perfil")
 }

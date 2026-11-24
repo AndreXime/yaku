@@ -1,15 +1,17 @@
 package com.everyday.app.hub
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountBalanceWallet
+import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.VpnKey
-import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.everyday.app.navigation.EverydayScreen
 import com.everyday.app.theme.TileCatalog
+import com.everyday.app.theme.TileContas
 import com.everyday.app.theme.TileConverter
 import com.everyday.app.theme.TileExpenses
 import com.everyday.app.theme.TilePasswords
@@ -51,6 +53,13 @@ val hubCards = listOf(
         destination = EverydayScreen.Converter,
         tileColor = TileConverter,
         icon = Icons.Filled.SwapHoriz,
+    ),
+    HubCard(
+        title = "Contas",
+        description = "Porcentagem, desconto e juros.",
+        destination = EverydayScreen.Contas,
+        tileColor = TileContas,
+        icon = Icons.Filled.Calculate,
     ),
     HubCard(
         title = "Perfil",

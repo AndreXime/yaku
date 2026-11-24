@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.animation.core.tween
 import com.everyday.app.catalog.CatalogScreen
+import com.everyday.app.contas.ContasScreen
 import com.everyday.app.converter.ConverterScreen
 import com.everyday.app.data.EverydayDatabase
 import com.everyday.app.expenses.ExpensesScreen
@@ -117,8 +118,8 @@ fun App(
                         database = database,
                         modifier = Modifier.fillMaxSize(),
                     )
+                    EverydayScreen.Contas -> ContasScreen(modifier = Modifier.fillMaxSize())
                     EverydayScreen.Profile -> ProfileScreen(modifier = Modifier.fillMaxSize())
-
                 }
             }
         }
