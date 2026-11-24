@@ -16,16 +16,16 @@ data class FrankfurterResponse(
 class ExchangeRateClient(
     private val client: HttpClient = createHttpClient(),
 ) {
-    suspend fun convert(amount: Double, from: String, to: String): Double {
-        if (from == to) return amount
+    suspend fun fetchRates(base: String, quotes: List<String>): Map<String, Double> {
         val response: FrankfurterResponse = client.get("https://api.frankfurter.app/latest") {
             url {
-                parameters.append("amount", amount.toString())
-                parameters.append("from", from)
-                parameters.append("to", to)
+                parameters.append("from", base)
+                if (quotes.isNotEmpty()) {
+                    parameters.append("to", quotes.joinToString(","))
+                }
             }
         }.body()
-        return response.rates.getValue(to)
+        return response.rates
     }
 
     fun close() {

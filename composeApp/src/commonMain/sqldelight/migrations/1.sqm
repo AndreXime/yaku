@@ -1,0 +1,5 @@
+CREATE TABLE exchangeRateCache (
+  base TEXT NOT NULL PRIMARY KEY,
+  rates_json TEXT NOT NULL,
+  fetched_at INTEGER NOT NULL
+);

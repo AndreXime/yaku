@@ -5,12 +5,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -21,26 +18,31 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.everyday.app.data.EverydayDatabase
 import com.everyday.app.ui.QuietCard
-import kotlinx.coroutines.launch
 
 private enum class CurrencyRateState {
-    Idle,
     Loading,
-    Success,
+    Ready,
     Error,
 }
 
 @Composable
-fun ConverterScreen(modifier: Modifier = Modifier) {
+fun ConverterScreen(
+    database: EverydayDatabase,
+    modifier: Modifier = Modifier,
+) {
     val exchangeClient = remember { ExchangeRateClient() }
+    val repository = remember(database, exchangeClient) {
+        ExchangeRateRepository(database, exchangeClient)
+    }
     DisposableEffect(Unit) {
         onDispose { exchangeClient.close() }
     }
@@ -54,7 +56,7 @@ fun ConverterScreen(modifier: Modifier = Modifier) {
     ) {
         TemperatureSection()
         DistanceSection()
-        CurrencySection(exchangeClient)
+        CurrencySection(repository = repository)
     }
 }
 
@@ -134,21 +136,69 @@ private fun DistanceSection() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun CurrencySection(exchangeClient: ExchangeRateClient) {
-    val currencies = listOf("BRL", "USD", "EUR")
+private fun CurrencySection(repository: ExchangeRateRepository) {
+    val currencies = ExchangeRateRepository.SupportedCurrencies
     var amountInput by remember { mutableStateOf("1") }
     var fromCurrency by remember { mutableStateOf("USD") }
     var toCurrency by remember { mutableStateOf("BRL") }
     var fromExpanded by remember { mutableStateOf(false) }
     var toExpanded by remember { mutableStateOf(false) }
-    var state by remember { mutableStateOf(CurrencyRateState.Idle) }
+    var state by remember { mutableStateOf(CurrencyRateState.Loading) }
+    var statusText by remember { mutableStateOf("Atualizando cotações…") }
     var resultText by remember { mutableStateOf("") }
-    val scope = rememberCoroutineScope()
+    var cacheRevision by remember { mutableStateOf(0) }
+
+    LaunchedEffect(Unit) {
+        state = CurrencyRateState.Loading
+        statusText = "Atualizando cotações…"
+        try {
+            repository.ensureRatesFresh()
+            state = CurrencyRateState.Ready
+            statusText = "Cotação em cache (válida por até 12h)."
+            cacheRevision += 1
+        } catch (_: Exception) {
+            val hasCache = repository.cachedAtOrNull() != null
+            if (hasCache) {
+                state = CurrencyRateState.Ready
+                statusText = "Sem rede. Usando última cotação salva."
+                cacheRevision += 1
+            } else {
+                state = CurrencyRateState.Error
+                statusText = "Não foi possível obter a cotação. Verifique a conexão."
+            }
+        }
+    }
+
+    LaunchedEffect(amountInput, fromCurrency, toCurrency, cacheRevision, state) {
+        if (state == CurrencyRateState.Loading) {
+            resultText = ""
+            return@LaunchedEffect
+        }
+        val amount = amountInput.toDoubleOrNull()
+        if (amount == null) {
+            resultText = "Informe um valor numérico válido."
+            return@LaunchedEffect
+        }
+        val converted = repository.convert(amount, fromCurrency, toCurrency)
+        resultText = if (converted == null) {
+            "Cotação indisponível para este par."
+        } else {
+            "${amount.formatResult()} $fromCurrency = ${converted.formatResult()} $toCurrency"
+        }
+    }
 
     QuietCard {
         Text(
             text = "Moeda",
             style = MaterialTheme.typography.titleMedium,
+        )
+        Text(
+            text = statusText,
+            style = MaterialTheme.typography.bodyMedium,
+            color = when (state) {
+                CurrencyRateState.Error -> MaterialTheme.colorScheme.error
+                else -> MaterialTheme.colorScheme.onSurfaceVariant
+            },
         )
         OutlinedTextField(
             value = amountInput,
@@ -183,47 +233,11 @@ private fun CurrencySection(exchangeClient: ExchangeRateClient) {
                 modifier = Modifier.weight(1f),
             )
         }
-        Button(
-            onClick = {
-                val amount = amountInput.toDoubleOrNull()
-                if (amount == null) {
-                    state = CurrencyRateState.Error
-                    resultText = "Informe um valor numérico válido."
-                    return@Button
-                }
-                state = CurrencyRateState.Loading
-                resultText = "Buscando cotação..."
-                scope.launch {
-                    try {
-                        val converted = exchangeClient.convert(amount, fromCurrency, toCurrency)
-                        state = CurrencyRateState.Success
-                        resultText =
-                            "${amount.formatResult()} $fromCurrency = ${converted.formatResult()} $toCurrency"
-                    } catch (_: Exception) {
-                        state = CurrencyRateState.Error
-                        resultText = "Não foi possível obter a cotação. Verifique a conexão."
-                    }
-                }
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(48.dp),
-            enabled = state != CurrencyRateState.Loading,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-            ),
-        ) {
-            Text("Converter")
-        }
         if (resultText.isNotEmpty()) {
             Text(
                 text = resultText,
                 style = MaterialTheme.typography.bodyLarge,
-                color = when (state) {
-                    CurrencyRateState.Error -> MaterialTheme.colorScheme.error
-                    else -> MaterialTheme.colorScheme.onSurface
-                },
+                color = MaterialTheme.colorScheme.onSurface,
             )
         }
     }

@@ -12,14 +12,10 @@ actual class DriverFactory {
             databaseDir.mkdirs()
         }
         val databaseFile = File(databaseDir, "everyday.db")
-        val alreadyExists = databaseFile.exists()
-        val driver = JdbcSqliteDriver(
+        return JdbcSqliteDriver(
             url = "jdbc:sqlite:${databaseFile.absolutePath}",
             properties = Properties(),
+            schema = EverydayDatabase.Schema,
         )
-        if (!alreadyExists) {
-            EverydayDatabase.Schema.create(driver)
-        }
-        return driver
     }
 }

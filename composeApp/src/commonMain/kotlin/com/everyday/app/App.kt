@@ -113,8 +113,12 @@ fun App(
                         modifier = Modifier.fillMaxSize(),
                     )
                     EverydayScreen.Passwords -> PasswordsScreen(modifier = Modifier.fillMaxSize())
-                    EverydayScreen.Converter -> ConverterScreen(modifier = Modifier.fillMaxSize())
+                    EverydayScreen.Converter -> ConverterScreen(
+                        database = database,
+                        modifier = Modifier.fillMaxSize(),
+                    )
                     EverydayScreen.Profile -> ProfileScreen(modifier = Modifier.fillMaxSize())
+
                 }
             }
         }

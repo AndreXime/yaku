@@ -14,6 +14,12 @@ CREATE TABLE expenseEntry (
   entry_type TEXT NOT NULL
 );
 
+CREATE TABLE exchangeRateCache (
+  base TEXT NOT NULL PRIMARY KEY,
+  rates_json TEXT NOT NULL,
+  fetched_at INTEGER NOT NULL
+);
+
 selectAllCatalog:
 SELECT * FROM catalogItem ORDER BY id DESC;
 
@@ -38,3 +44,10 @@ VALUES (?, ?, ?, ?);
 
 deleteExpense:
 DELETE FROM expenseEntry WHERE id = ?;
+
+selectExchangeCache:
+SELECT * FROM exchangeRateCache WHERE base = ?;
+
+upsertExchangeCache:
+INSERT OR REPLACE INTO exchangeRateCache(base, rates_json, fetched_at)
+VALUES (?, ?, ?);
