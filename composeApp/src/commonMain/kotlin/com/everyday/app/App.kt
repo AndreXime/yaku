@@ -31,6 +31,7 @@ import androidx.compose.animation.core.tween
 import com.everyday.app.catalog.CatalogScreen
 import com.everyday.app.contas.ContasScreen
 import com.everyday.app.converter.ConverterScreen
+import com.everyday.app.cores.CoresScreen
 import com.everyday.app.data.EverydayDatabase
 import com.everyday.app.expenses.ExpensesScreen
 import com.everyday.app.hub.HomeScreen
@@ -119,6 +120,7 @@ fun App(
                         modifier = Modifier.fillMaxSize(),
                     )
                     EverydayScreen.Contas -> ContasScreen(modifier = Modifier.fillMaxSize())
+                    EverydayScreen.Cores -> CoresScreen(modifier = Modifier.fillMaxSize())
                     EverydayScreen.Profile -> ProfileScreen(modifier = Modifier.fillMaxSize())
                 }
             }
