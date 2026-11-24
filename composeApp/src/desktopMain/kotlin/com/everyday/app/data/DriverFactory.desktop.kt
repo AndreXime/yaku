@@ -25,20 +25,46 @@ actual class DriverFactory {
 private fun migrateOrCreate(driver: SqlDriver) {
     val schema = EverydayDatabase.Schema
     val currentVersion = readUserVersion(driver)
-    when {
-        currentVersion == 0L && !tableExists(driver, "catalogItem") -> {
-            schema.create(driver)
-        }
-        currentVersion == 0L -> {
-            // Banco legado criado sem user_version: marca como v1 e aplica migrations.
-            writeUserVersion(driver, 1L)
-            if (schema.version > 1) {
-                schema.migrate(driver, oldVersion = 1, newVersion = schema.version)
-            }
-        }
-        currentVersion < schema.version -> {
-            schema.migrate(driver, oldVersion = currentVersion, newVersion = schema.version)
-        }
+
+    if (!tableExists(driver, "catalogItem")) {
+        schema.create(driver)
+        return
+    }
+
+    // Bancos legados podem ter tabelas sem user_version alinhado.
+    // Garante o schema atual de forma idempotente.
+    if (!tableExists(driver, "expenseEntry")) {
+        driver.execute(
+            null,
+            """
+            CREATE TABLE expenseEntry (
+              id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+              amount REAL NOT NULL,
+              entry_date TEXT NOT NULL,
+              category TEXT NOT NULL,
+              entry_type TEXT NOT NULL
+            )
+            """.trimIndent(),
+            0,
+        )
+    }
+
+    if (!tableExists(driver, "exchangeRateCache")) {
+        driver.execute(
+            null,
+            """
+            CREATE TABLE exchangeRateCache (
+              base TEXT NOT NULL PRIMARY KEY,
+              rates_json TEXT NOT NULL,
+              fetched_at INTEGER NOT NULL
+            )
+            """.trimIndent(),
+            0,
+        )
+    }
+
+    if (currentVersion < schema.version) {
+        writeUserVersion(driver, schema.version.toLong())
     }
 }
 
