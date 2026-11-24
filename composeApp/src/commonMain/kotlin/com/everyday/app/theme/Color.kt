@@ -2,10 +2,19 @@ package com.everyday.app.theme
 
 import androidx.compose.ui.graphics.Color
 
-val EverydayPrimary = Color(0xFF0F5C54)
-val EverydayOnPrimary = Color(0xFFF4F6F5)
-val EverydaySecondary = Color(0xFFB8896A)
-val EverydayBackground = Color(0xFFF4F6F5)
+val EverydayPrimary = Color(0xFF0B5C55)
+val EverydayOnPrimary = Color(0xFFF7F6F3)
+val EverydaySecondary = Color(0xFF8B6B4A)
+val EverydayBackground = Color(0xFFF7F6F3)
 val EverydaySurface = Color(0xFFFFFFFF)
-val EverydayOnBackground = Color(0xFF14241F)
-val EverydaySurfaceVariant = Color(0xFFDEE8E4)
+val EverydayOnBackground = Color(0xFF1A1C1B)
+val EverydayOutline = Color(0xFFE4E1DB)
+val EverydayMuted = Color(0xFF6B716E)
+val EverydayError = Color(0xFFB42318)
+val EverydaySurfaceVariant = Color(0xFFF0EEE9)
+
+val TileExpenses = Color(0xFF0B5C55)
+val TileCatalog = Color(0xFF3D4F5F)
+val TilePasswords = Color(0xFF5C6B4A)
+val TileConverter = Color(0xFF6B5A3E)
+val TileProfile = Color(0xFF5A5E5C)

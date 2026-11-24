@@ -6,13 +6,20 @@ import kotlin.test.assertEquals
 
 class ColorTest {
     @Test
-    fun deepInkTealTokensMatchSpec() {
-        assertEquals(Color(0xFF0F5C54), EverydayPrimary)
-        assertEquals(Color(0xFFF4F6F5), EverydayOnPrimary)
-        assertEquals(Color(0xFFB8896A), EverydaySecondary)
-        assertEquals(Color(0xFFF4F6F5), EverydayBackground)
+    fun quietPaperTokensMatchSpec() {
+        assertEquals(Color(0xFF0B5C55), EverydayPrimary)
+        assertEquals(Color(0xFFF7F6F3), EverydayOnPrimary)
+        assertEquals(Color(0xFF8B6B4A), EverydaySecondary)
+        assertEquals(Color(0xFFF7F6F3), EverydayBackground)
         assertEquals(Color(0xFFFFFFFF), EverydaySurface)
-        assertEquals(Color(0xFF14241F), EverydayOnBackground)
-        assertEquals(Color(0xFFDEE8E4), EverydaySurfaceVariant)
+        assertEquals(Color(0xFF1A1C1B), EverydayOnBackground)
+        assertEquals(Color(0xFFE4E1DB), EverydayOutline)
+        assertEquals(Color(0xFF6B716E), EverydayMuted)
+        assertEquals(Color(0xFFB42318), EverydayError)
+        assertEquals(Color(0xFF0B5C55), TileExpenses)
+        assertEquals(Color(0xFF3D4F5F), TileCatalog)
+        assertEquals(Color(0xFF5C6B4A), TilePasswords)
+        assertEquals(Color(0xFF6B5A3E), TileConverter)
+        assertEquals(Color(0xFF5A5E5C), TileProfile)
     }
 }

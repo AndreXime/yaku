@@ -1,10 +1,13 @@
 package com.everyday.app.theme
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.dp
 
-private val EverydayLightColorScheme = lightColorScheme(
+private val QuietPaperColorScheme = lightColorScheme(
     primary = EverydayPrimary,
     onPrimary = EverydayOnPrimary,
     secondary = EverydaySecondary,
@@ -14,13 +17,25 @@ private val EverydayLightColorScheme = lightColorScheme(
     surface = EverydaySurface,
     onSurface = EverydayOnBackground,
     surfaceVariant = EverydaySurfaceVariant,
-    onSurfaceVariant = EverydayOnBackground,
+    onSurfaceVariant = EverydayMuted,
+    outline = EverydayOutline,
+    error = EverydayError,
+    onError = EverydayOnPrimary,
+)
+
+private val QuietPaperShapes = Shapes(
+    extraSmall = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(16.dp),
 )
 
 @Composable
 fun EverydayTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = EverydayLightColorScheme,
+        colorScheme = QuietPaperColorScheme,
+        typography = EverydayTypography,
+        shapes = QuietPaperShapes,
         content = content,
     )
 }
