@@ -49,7 +49,7 @@ val hubCards = listOf(
     ),
     HubCard(
         title = "Conversor",
-        description = "Temperatura, distância e moedas.",
+        description = "Unidades, moedas e bases numéricas.",
         destination = EverydayScreen.Converter,
         tileColor = TileConverter,
         icon = Icons.Filled.SwapHoriz,
