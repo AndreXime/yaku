@@ -1,0 +1,40 @@
+CREATE TABLE catalogItem (
+  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  title TEXT NOT NULL,
+  media_type TEXT NOT NULL,
+  status TEXT NOT NULL,
+  rating INTEGER
+);
+
+CREATE TABLE expenseEntry (
+  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  amount REAL NOT NULL,
+  entry_date TEXT NOT NULL,
+  category TEXT NOT NULL,
+  entry_type TEXT NOT NULL
+);
+
+selectAllCatalog:
+SELECT * FROM catalogItem ORDER BY id DESC;
+
+insertCatalog:
+INSERT INTO catalogItem(title, media_type, status, rating)
+VALUES (?, ?, ?, ?);
+
+updateCatalog:
+UPDATE catalogItem
+SET title = ?, media_type = ?, status = ?, rating = ?
+WHERE id = ?;
+
+deleteCatalog:
+DELETE FROM catalogItem WHERE id = ?;
+
+selectAllExpenses:
+SELECT * FROM expenseEntry ORDER BY entry_date DESC, id DESC;
+
+insertExpense:
+INSERT INTO expenseEntry(amount, entry_date, category, entry_type)
+VALUES (?, ?, ?, ?);
+
+deleteExpense:
+DELETE FROM expenseEntry WHERE id = ?;

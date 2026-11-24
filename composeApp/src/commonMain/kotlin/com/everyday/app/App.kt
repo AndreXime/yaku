@@ -19,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.everyday.app.catalog.CatalogScreen
 import com.everyday.app.converter.ConverterScreen
+import com.everyday.app.data.EverydayDatabase
 import com.everyday.app.expenses.ExpensesScreen
 import com.everyday.app.hub.HomeScreen
 import com.everyday.app.navigation.EverydayScreen
@@ -28,7 +29,10 @@ import com.everyday.app.theme.EverydayTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun App(modifier: Modifier = Modifier) {
+fun App(
+    database: EverydayDatabase,
+    modifier: Modifier = Modifier,
+) {
     EverydayTheme {
         var screen: EverydayScreen by remember { mutableStateOf(EverydayScreen.Home) }
         Surface(modifier = modifier.fillMaxSize()) {
@@ -57,8 +61,14 @@ fun App(modifier: Modifier = Modifier) {
                         onOpen = { screen = it },
                         modifier = contentModifier,
                     )
-                    EverydayScreen.Expenses -> ExpensesScreen(modifier = contentModifier)
-                    EverydayScreen.Catalog -> CatalogScreen(modifier = contentModifier)
+                    EverydayScreen.Expenses -> ExpensesScreen(
+                        database = database,
+                        modifier = contentModifier,
+                    )
+                    EverydayScreen.Catalog -> CatalogScreen(
+                        database = database,
+                        modifier = contentModifier,
+                    )
                     EverydayScreen.Passwords -> PasswordsScreen(modifier = contentModifier)
                     EverydayScreen.Converter -> ConverterScreen(modifier = contentModifier)
                     EverydayScreen.Profile -> ProfileScreen(modifier = contentModifier)
