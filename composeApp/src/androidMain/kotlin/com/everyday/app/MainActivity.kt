@@ -7,10 +7,12 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.remember
 import com.everyday.app.data.DriverFactory
 import com.everyday.app.data.createDatabase
+import com.everyday.app.platform.AndroidAppContext
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        AndroidAppContext.install(applicationContext)
         enableEdgeToEdge()
         setContent {
             val database = remember {
