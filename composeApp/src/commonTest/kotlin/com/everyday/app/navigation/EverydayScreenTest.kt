@@ -1,0 +1,16 @@
+package com.everyday.app.navigation
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class EverydayScreenTest {
+    @Test
+    fun titlesMatchSpec() {
+        assertEquals("Início", EverydayScreen.Home.title)
+        assertEquals("Controle de gastos", EverydayScreen.Expenses.title)
+        assertEquals("Catálogo", EverydayScreen.Catalog.title)
+        assertEquals("Gerador de senhas", EverydayScreen.Passwords.title)
+        assertEquals("Conversor", EverydayScreen.Converter.title)
+        assertEquals("Perfil", EverydayScreen.Profile.title)
+    }
+}
