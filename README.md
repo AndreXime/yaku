@@ -30,4 +30,4 @@ Câmbio exige internet. Dados de gastos e catálogo ficam no SQLite local.
 ## Docs
 
 - Spec: `docs/superpowers/specs/2026-11-24-everyday-mini-apps-design.md`
-- Tema: Deep Ink Teal (light)
+- Visual Quiet Paper: `docs/superpowers/specs/2026-11-24-everyday-quiet-paper-redesign.md`

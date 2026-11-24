@@ -5,10 +5,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -26,6 +28,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.everyday.app.ui.QuietCard
 import kotlinx.coroutines.launch
 
 private enum class CurrencyRateState {
@@ -46,8 +49,8 @@ fun ConverterScreen(modifier: Modifier = Modifier) {
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(24.dp),
+            .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         TemperatureSection()
         DistanceSection()
@@ -60,8 +63,11 @@ private fun TemperatureSection() {
     var celsiusInput by remember { mutableStateOf("0") }
     var fahrenheitInput by remember { mutableStateOf("32") }
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Temperatura", style = MaterialTheme.typography.titleMedium)
+    QuietCard {
+        Text(
+            text = "Temperatura",
+            style = MaterialTheme.typography.titleMedium,
+        )
         OutlinedTextField(
             value = celsiusInput,
             onValueChange = { value ->
@@ -94,8 +100,11 @@ private fun DistanceSection() {
     var kmInput by remember { mutableStateOf("1") }
     var milesInput by remember { mutableStateOf(kilometersToMiles(1.0).formatResult()) }
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Distância", style = MaterialTheme.typography.titleMedium)
+    QuietCard {
+        Text(
+            text = "Distância",
+            style = MaterialTheme.typography.titleMedium,
+        )
         OutlinedTextField(
             value = kmInput,
             onValueChange = { value ->
@@ -136,8 +145,11 @@ private fun CurrencySection(exchangeClient: ExchangeRateClient) {
     var resultText by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Moeda", style = MaterialTheme.typography.titleMedium)
+    QuietCard {
+        Text(
+            text = "Moeda",
+            style = MaterialTheme.typography.titleMedium,
+        )
         OutlinedTextField(
             value = amountInput,
             onValueChange = { amountInput = it },
@@ -185,15 +197,22 @@ private fun CurrencySection(exchangeClient: ExchangeRateClient) {
                     try {
                         val converted = exchangeClient.convert(amount, fromCurrency, toCurrency)
                         state = CurrencyRateState.Success
-                        resultText = "${amount.formatResult()} $fromCurrency = ${converted.formatResult()} $toCurrency"
+                        resultText =
+                            "${amount.formatResult()} $fromCurrency = ${converted.formatResult()} $toCurrency"
                     } catch (_: Exception) {
                         state = CurrencyRateState.Error
                         resultText = "Não foi possível obter a cotação. Verifique a conexão."
                     }
                 }
             },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(48.dp),
             enabled = state != CurrencyRateState.Loading,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+            ),
         ) {
             Text("Converter")
         }
@@ -203,7 +222,7 @@ private fun CurrencySection(exchangeClient: ExchangeRateClient) {
                 style = MaterialTheme.typography.bodyLarge,
                 color = when (state) {
                     CurrencyRateState.Error -> MaterialTheme.colorScheme.error
-                    else -> MaterialTheme.colorScheme.onBackground
+                    else -> MaterialTheme.colorScheme.onSurface
                 },
             )
         }

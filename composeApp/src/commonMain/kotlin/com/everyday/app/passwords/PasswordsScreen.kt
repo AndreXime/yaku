@@ -3,11 +3,15 @@ package com.everyday.app.passwords
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -22,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
+import com.everyday.app.ui.QuietCard
 
 @Composable
 fun PasswordsScreen(modifier: Modifier = Modifier) {
@@ -35,9 +40,28 @@ fun PasswordsScreen(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(24.dp),
+            .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        QuietCard {
+            Text(
+                text = if (password.isEmpty()) "Nenhuma senha ainda" else password,
+                style = MaterialTheme.typography.titleLarge,
+                color = if (password.isEmpty()) {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                },
+            )
+            if (password.isEmpty()) {
+                Text(
+                    text = "Ajuste as opções e toque em Gerar.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
         Text(
             text = "Tamanho: ${length.toInt()}",
             style = MaterialTheme.typography.bodyLarge,
@@ -50,6 +74,7 @@ fun PasswordsScreen(modifier: Modifier = Modifier) {
         LabeledSwitch(label = "Maiúsculas", checked = uppercase, onChange = { uppercase = it })
         LabeledSwitch(label = "Números", checked = digits, onChange = { digits = it })
         LabeledSwitch(label = "Símbolos", checked = symbols, onChange = { symbols = it })
+
         Button(
             onClick = {
                 password = generatePassword(
@@ -59,19 +84,23 @@ fun PasswordsScreen(modifier: Modifier = Modifier) {
                     symbols = symbols,
                 )
             },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(48.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+            ),
         ) {
             Text("Gerar")
         }
+
         if (password.isNotEmpty()) {
-            Text(
-                text = password,
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onBackground,
-            )
-            Button(
+            OutlinedButton(
                 onClick = { clipboard.setText(AnnotatedString(password)) },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
             ) {
                 Text("Copiar")
             }
@@ -90,7 +119,7 @@ private fun LabeledSwitch(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text = label)
+        Text(text = label, style = MaterialTheme.typography.bodyLarge)
         Switch(checked = checked, onCheckedChange = onChange)
     }
 }

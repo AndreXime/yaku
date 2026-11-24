@@ -5,11 +5,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -21,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.everyday.app.data.EverydayDatabase
+import com.everyday.app.ui.QuietCard
 import kotlin.math.round
 
 @Composable
@@ -44,14 +48,21 @@ fun ExpensesScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(16.dp),
+            .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(
-            text = "Saldo: R$ ${balance.formatMoney()}",
-            style = MaterialTheme.typography.headlineSmall,
-            color = MaterialTheme.colorScheme.primary,
-        )
+        QuietCard {
+            Text(
+                text = "Saldo atual",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = "R$ ${balance.formatMoney()}",
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
 
         OutlinedTextField(
             value = amountInput,
@@ -75,15 +86,15 @@ fun ExpensesScreen(
             singleLine = true,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(
+            QuietFilterChip(
                 selected = entryType == EntryType.Income,
                 onClick = { entryType = EntryType.Income },
-                label = { Text("Entrada") },
+                label = "Entrada",
             )
-            FilterChip(
+            QuietFilterChip(
                 selected = entryType == EntryType.Expense,
                 onClick = { entryType = EntryType.Expense },
-                label = { Text("Saída") },
+                label = "Saída",
             )
         }
         Button(
@@ -106,40 +117,86 @@ fun ExpensesScreen(
                 categoryInput = ""
                 refresh()
             },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(48.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+            ),
         ) {
             Text("Salvar lançamento")
         }
 
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(entries, key = { it.id }) { entry ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = entry.category,
-                            style = MaterialTheme.typography.titleMedium,
-                        )
-                        Text(
-                            text = "${entry.dateIso} · ${entry.type.label()}",
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
+        if (entries.isEmpty()) {
+            QuietCard {
+                Text(
+                    text = "Nenhum lançamento",
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    text = "Registre uma entrada ou saída para ver o saldo evoluir.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        } else {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(entries, key = { it.id }) { entry ->
+                    QuietCard {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = entry.category,
+                                    style = MaterialTheme.typography.titleMedium,
+                                )
+                                Text(
+                                    text = "${entry.dateIso} · ${entry.type.label()}",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            Text(
+                                text = "${if (entry.type == EntryType.Income) "+" else "-"}R$ ${entry.amount.formatMoney()}",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = if (entry.type == EntryType.Income) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.error
+                                },
+                            )
+                        }
                     }
-                    Text(
-                        text = "${if (entry.type == EntryType.Income) "+" else "-"}R$ ${entry.amount.formatMoney()}",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = if (entry.type == EntryType.Income) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.error
-                        },
-                    )
                 }
             }
         }
     }
+}
+
+@Composable
+private fun QuietFilterChip(
+    selected: Boolean,
+    onClick: () -> Unit,
+    label: String,
+) {
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = { Text(label) },
+        colors = FilterChipDefaults.filterChipColors(
+            selectedContainerColor = MaterialTheme.colorScheme.primary,
+            selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+        ),
+        border = FilterChipDefaults.filterChipBorder(
+            enabled = true,
+            selected = selected,
+            borderColor = MaterialTheme.colorScheme.outline,
+            selectedBorderColor = MaterialTheme.colorScheme.primary,
+        ),
+    )
 }
 
 private fun EntryType.label(): String = when (this) {

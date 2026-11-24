@@ -5,12 +5,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.everyday.app.data.EverydayDatabase
+import com.everyday.app.ui.QuietCard
 
 @Composable
 fun CatalogScreen(
@@ -45,109 +50,128 @@ fun CatalogScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(16.dp),
+            .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(
+            QuietFilterChip(
                 selected = filter == null,
                 onClick = { filter = null },
-                label = { Text("Todos") },
+                label = "Todos",
             )
             CatalogStatus.entries.forEach { value ->
-                FilterChip(
+                QuietFilterChip(
                     selected = filter == value,
                     onClick = { filter = value },
-                    label = { Text(value.label()) },
+                    label = value.label(),
                 )
             }
         }
 
-        OutlinedTextField(
-            value = title,
-            onValueChange = { title = it },
-            label = { Text("Título") },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            MediaType.entries.forEach { value ->
-                FilterChip(
-                    selected = mediaType == value,
-                    onClick = { mediaType = value },
-                    label = { Text(value.label()) },
-                )
+        QuietCard {
+            OutlinedTextField(
+                value = title,
+                onValueChange = { title = it },
+                label = { Text("Título") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                MediaType.entries.forEach { value ->
+                    QuietFilterChip(
+                        selected = mediaType == value,
+                        onClick = { mediaType = value },
+                        label = value.label(),
+                    )
+                }
             }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            CatalogStatus.entries.filter { it != CatalogStatus.Done }.forEach { value ->
-                FilterChip(
-                    selected = status == value,
-                    onClick = { status = value },
-                    label = { Text(value.label()) },
-                )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                CatalogStatus.entries.filter { it != CatalogStatus.Done }.forEach { value ->
+                    QuietFilterChip(
+                        selected = status == value,
+                        onClick = { status = value },
+                        label = value.label(),
+                    )
+                }
             }
-        }
-        Button(
-            onClick = {
-                val trimmed = title.trim()
-                if (trimmed.isEmpty()) return@Button
-                repository.add(
-                    CatalogItem(
-                        title = trimmed,
-                        mediaType = mediaType,
-                        status = status,
-                    ),
-                )
-                title = ""
-                refresh()
-            },
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text("Adicionar")
+            Button(
+                onClick = {
+                    val trimmed = title.trim()
+                    if (trimmed.isEmpty()) return@Button
+                    repository.add(
+                        CatalogItem(
+                            title = trimmed,
+                            mediaType = mediaType,
+                            status = status,
+                        ),
+                    )
+                    title = ""
+                    refresh()
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                ),
+            ) {
+                Text("Adicionar")
+            }
         }
 
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(visibleItems, key = { it.id }) { item ->
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 4.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Text(
-                        text = item.title,
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    Text(
-                        text = "${item.mediaType.label()} · ${item.status.label()}" +
-                            (item.rating?.let { " · nota $it" } ?: ""),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    if (item.status != CatalogStatus.Done) {
-                        if (completingId == item.id) {
-                            OutlinedTextField(
-                                value = ratingDraft,
-                                onValueChange = { ratingDraft = it.filter(Char::isDigit).take(1) },
-                                label = { Text("Nota 1-5") },
-                                modifier = Modifier.fillMaxWidth(),
-                                singleLine = true,
-                            )
-                            Button(
-                                onClick = {
-                                    val rating = ratingDraft.toIntOrNull()
-                                    if (rating == null || rating !in 1..5) return@Button
-                                    repository.markDone(item.id, rating)
-                                    completingId = null
-                                    ratingDraft = ""
-                                    refresh()
-                                },
-                            ) {
-                                Text("Confirmar conclusão")
-                            }
-                        } else {
-                            Button(onClick = { completingId = item.id }) {
-                                Text("Concluir")
+        if (visibleItems.isEmpty()) {
+            QuietCard {
+                Text(
+                    text = "Catálogo vazio",
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    text = "Adicione um livro ou filme para começar.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        } else {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(visibleItems, key = { it.id }) { item ->
+                    QuietCard {
+                        Text(
+                            text = item.title,
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        Text(
+                            text = "${item.mediaType.label()} · ${item.status.label()}" +
+                                (item.rating?.let { " · nota $it" } ?: ""),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        if (item.status != CatalogStatus.Done) {
+                            if (completingId == item.id) {
+                                OutlinedTextField(
+                                    value = ratingDraft,
+                                    onValueChange = { ratingDraft = it.filter(Char::isDigit).take(1) },
+                                    label = { Text("Nota 1-5") },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    singleLine = true,
+                                )
+                                Button(
+                                    onClick = {
+                                        val rating = ratingDraft.toIntOrNull()
+                                        if (rating == null || rating !in 1..5) return@Button
+                                        repository.markDone(item.id, rating)
+                                        completingId = null
+                                        ratingDraft = ""
+                                        refresh()
+                                    },
+                                    modifier = Modifier.height(48.dp),
+                                ) {
+                                    Text("Confirmar conclusão")
+                                }
+                            } else {
+                                OutlinedButton(onClick = { completingId = item.id }) {
+                                    Text("Concluir")
+                                }
                             }
                         }
                     }
@@ -155,6 +179,29 @@ fun CatalogScreen(
             }
         }
     }
+}
+
+@Composable
+private fun QuietFilterChip(
+    selected: Boolean,
+    onClick: () -> Unit,
+    label: String,
+) {
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = { Text(label) },
+        colors = FilterChipDefaults.filterChipColors(
+            selectedContainerColor = MaterialTheme.colorScheme.primary,
+            selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+        ),
+        border = FilterChipDefaults.filterChipBorder(
+            enabled = true,
+            selected = selected,
+            borderColor = MaterialTheme.colorScheme.outline,
+            selectedBorderColor = MaterialTheme.colorScheme.primary,
+        ),
+    )
 }
 
 private fun MediaType.label(): String = when (this) {

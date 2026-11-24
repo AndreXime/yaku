@@ -1,11 +1,26 @@
 package com.everyday.app.hub
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.filled.VpnKey
+import androidx.compose.material.icons.filled.AccountBalanceWallet
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import com.everyday.app.navigation.EverydayScreen
+import com.everyday.app.theme.TileCatalog
+import com.everyday.app.theme.TileConverter
+import com.everyday.app.theme.TileExpenses
+import com.everyday.app.theme.TilePasswords
+import com.everyday.app.theme.TileProfile
 
 data class HubCard(
     val title: String,
     val description: String,
     val destination: EverydayScreen,
+    val tileColor: Color,
+    val icon: ImageVector,
 )
 
 val hubCards = listOf(
@@ -13,25 +28,35 @@ val hubCards = listOf(
         title = "Controle de gastos",
         description = "Entradas, saídas e saldo atualizado.",
         destination = EverydayScreen.Expenses,
+        tileColor = TileExpenses,
+        icon = Icons.Filled.AccountBalanceWallet,
     ),
     HubCard(
         title = "Catálogo",
         description = "Livros e filmes para ver, ler e avaliar.",
         destination = EverydayScreen.Catalog,
+        tileColor = TileCatalog,
+        icon = Icons.Filled.MenuBook,
     ),
     HubCard(
         title = "Gerador de senhas",
         description = "Crie senhas com tamanho e opções.",
         destination = EverydayScreen.Passwords,
+        tileColor = TilePasswords,
+        icon = Icons.Filled.VpnKey,
     ),
     HubCard(
         title = "Conversor",
         description = "Temperatura, distância e moedas.",
         destination = EverydayScreen.Converter,
+        tileColor = TileConverter,
+        icon = Icons.Filled.SwapHoriz,
     ),
     HubCard(
         title = "Perfil",
         description = "Sobre o Everyday.",
         destination = EverydayScreen.Profile,
+        tileColor = TileProfile,
+        icon = Icons.Filled.Person,
     ),
 )
