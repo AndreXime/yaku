@@ -86,7 +86,7 @@ fun CatalogScreen(
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                CatalogStatus.entries.filter { it != CatalogStatus.Done }.forEach { value ->
+                CatalogStatus.entries.forEach { value ->
                     QuietFilterChip(
                         selected = status == value,
                         onClick = { status = value },
@@ -166,11 +166,11 @@ fun CatalogScreen(
                                     },
                                     modifier = Modifier.height(48.dp),
                                 ) {
-                                    Text("Confirmar conclusão")
+                                    Text("Confirmar finalização")
                                 }
                             } else {
                                 OutlinedButton(onClick = { completingId = item.id }) {
-                                    Text("Concluir")
+                                    Text("Finalizar")
                                 }
                             }
                         }
@@ -212,5 +212,5 @@ private fun MediaType.label(): String = when (this) {
 private fun CatalogStatus.label(): String = when (this) {
     CatalogStatus.WantTo -> "Quero"
     CatalogStatus.InProgress -> "Em andamento"
-    CatalogStatus.Done -> "Concluído"
+    CatalogStatus.Done -> "Finalizado"
 }
