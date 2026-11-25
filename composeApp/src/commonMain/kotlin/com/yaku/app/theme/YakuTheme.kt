@@ -7,35 +7,35 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 
-private val QuietPaperColorScheme = lightColorScheme(
-    primary = YakuPrimary,
-    onPrimary = YakuOnPrimary,
-    secondary = YakuSecondary,
-    onSecondary = YakuOnBackground,
+private val WashiColorScheme = lightColorScheme(
+    primary = YakuLacquer,
+    onPrimary = YakuOnLacquer,
+    secondary = YakuSumi,
+    onSecondary = YakuInk,
     background = YakuBackground,
-    onBackground = YakuOnBackground,
+    onBackground = YakuInk,
     surface = YakuSurface,
-    onSurface = YakuOnBackground,
-    surfaceVariant = YakuSurfaceVariant,
-    onSurfaceVariant = YakuMuted,
-    outline = YakuOutline,
-    error = YakuError,
-    onError = YakuOnPrimary,
+    onSurface = YakuInk,
+    surfaceVariant = YakuSurface,
+    onSurfaceVariant = YakuSumi,
+    outline = YakuHairline,
+    error = YakuLacquer,
+    onError = YakuOnLacquer,
 )
 
-private val QuietPaperShapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp),
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(16.dp),
+private val WashiShapes = Shapes(
+    extraSmall = RoundedCornerShape(4.dp),
+    small = RoundedCornerShape(6.dp),
+    medium = RoundedCornerShape(8.dp),
+    large = RoundedCornerShape(8.dp),
 )
 
 @Composable
 fun YakuTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = QuietPaperColorScheme,
+        colorScheme = WashiColorScheme,
         typography = YakuTypography,
-        shapes = QuietPaperShapes,
+        shapes = WashiShapes,
         content = content,
     )
 }
