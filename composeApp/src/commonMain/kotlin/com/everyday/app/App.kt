@@ -49,41 +49,52 @@ import com.everyday.app.ui.EverydayMotion
 fun App(
     database: EverydayDatabase,
     modifier: Modifier = Modifier,
+    titleBar: (@Composable (
+        screenTitle: String,
+        showBack: Boolean,
+        onBack: () -> Unit,
+    ) -> Unit)? = null,
 ) {
     EverydayTheme {
         var screen: EverydayScreen by remember { mutableStateOf(EverydayScreen.Home) }
+        val showBack = screen !is EverydayScreen.Home
+        val onBack = { screen = EverydayScreen.Home }
         Scaffold(
             modifier = modifier.fillMaxSize(),
             containerColor = MaterialTheme.colorScheme.background,
             topBar = {
-                Column {
-                    TopAppBar(
-                        title = {
-                            Text(
-                                text = screen.title,
-                                style = MaterialTheme.typography.titleLarge,
-                            )
-                        },
-                        navigationIcon = {
-                            if (screen !is EverydayScreen.Home) {
-                                IconButton(onClick = { screen = EverydayScreen.Home }) {
-                                    Icon(
-                                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                        contentDescription = "Voltar",
-                                    )
+                if (titleBar != null) {
+                    titleBar(screen.title, showBack, onBack)
+                } else {
+                    Column {
+                        TopAppBar(
+                            title = {
+                                Text(
+                                    text = screen.title,
+                                    style = MaterialTheme.typography.titleLarge,
+                                )
+                            },
+                            navigationIcon = {
+                                if (showBack) {
+                                    IconButton(onClick = onBack) {
+                                        Icon(
+                                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                            contentDescription = "Voltar",
+                                        )
+                                    }
                                 }
-                            }
-                        },
-                        colors = TopAppBarDefaults.topAppBarColors(
-                            containerColor = MaterialTheme.colorScheme.surface,
-                            titleContentColor = MaterialTheme.colorScheme.onSurface,
-                            navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
-                        ),
-                    )
-                    HorizontalDivider(
-                        thickness = 1.dp,
-                        color = MaterialTheme.colorScheme.outline,
-                    )
+                            },
+                            colors = TopAppBarDefaults.topAppBarColors(
+                                containerColor = MaterialTheme.colorScheme.surface,
+                                titleContentColor = MaterialTheme.colorScheme.onSurface,
+                                navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
+                            ),
+                        )
+                        HorizontalDivider(
+                            thickness = 1.dp,
+                            color = MaterialTheme.colorScheme.outline,
+                        )
+                    }
                 }
             },
         ) { innerPadding ->
