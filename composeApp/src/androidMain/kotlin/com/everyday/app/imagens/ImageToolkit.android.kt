@@ -14,6 +14,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import com.everyday.app.platform.AndroidAppContext
 import java.io.ByteArrayOutputStream
 import kotlin.coroutines.resume
@@ -21,6 +23,8 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+
+private val androidDecodeCache = mutableMapOf<String, Bitmap>()
 
 actual object ImageToolkit {
     actual suspend fun pickImages(): List<PickedImage> {
@@ -42,6 +46,7 @@ actual object ImageToolkit {
                         byteSize = querySize(resolver, uri),
                     )
                 }
+                androidDecodeCache.keys.retainAll(picked.map { it.id }.toSet())
                 continuation.resume(picked)
             }
             continuation.invokeOnCancellation {
@@ -53,60 +58,135 @@ actual object ImageToolkit {
         }
     }
 
-    actual suspend fun processAndSave(
+    actual suspend fun loadPreviews(
+        images: List<PickedImage>,
+        maxEdge: Int,
+    ): List<ImagePreviewItem> {
+        val resolver = AndroidAppContext.context.contentResolver
+        return withContext(Dispatchers.IO) {
+            images.mapNotNull { image ->
+                runCatching {
+                    val bitmap = cachedSource(resolver, image)
+                    val preview = fitPreview(bitmap, maxEdge)
+                    ImagePreviewItem(
+                        source = image,
+                        preview = preview.asImageBitmap(),
+                    )
+                }.getOrNull()
+            }
+        }
+    }
+
+    actual suspend fun livePreviews(
         images: List<PickedImage>,
         request: ProcessRequest,
+        maxEdge: Int,
+    ): List<LivePreview> {
+        val resolver = AndroidAppContext.context.contentResolver
+        val quality = coerceQuality(request.qualityPercent)
+        return withContext(Dispatchers.IO) {
+            images.mapNotNull { image ->
+                runCatching {
+                    val uri = Uri.parse(image.id)
+                    val source = cachedSource(resolver, image)
+                    val originalPreview = fitPreview(source, maxEdge).asImageBitmap()
+                    val scaled = scaleBitmap(source, request.maxWidth)
+                    val previewBase = fitPreview(scaled, maxEdge)
+                    val sourceExt = sourceExtension(image.displayName, resolver.getType(uri))
+                    val outputExt = request.format.fileExtension(sourceExt)
+                    val previewBytes = encodeBitmap(previewBase, outputExt, quality)
+                    val processedPreview = decodeBytesToImageBitmap(previewBytes, maxEdge)
+                        ?: previewBase.asImageBitmap()
+                    LivePreview(
+                        source = image,
+                        originalPreview = originalPreview,
+                        processedPreview = processedPreview,
+                    )
+                }.getOrNull()
+            }
+        }
+    }
+
+    actual suspend fun processImages(
+        images: List<PickedImage>,
+        request: ProcessRequest,
+        onProgress: (done: Int, total: Int) -> Unit,
+    ): List<ProcessResult> {
+        val resolver = AndroidAppContext.context.contentResolver
+        val quality = coerceQuality(request.qualityPercent)
+        val results = mutableListOf<ProcessResult>()
+        images.forEachIndexed { index, image ->
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    val uri = Uri.parse(image.id)
+                    val sourceBitmap = cachedSource(resolver, image)
+                    val originalPreview = fitPreview(sourceBitmap, 720).asImageBitmap()
+                    val scaled = scaleBitmap(sourceBitmap, request.maxWidth)
+                    val sourceExt = sourceExtension(image.displayName, resolver.getType(uri))
+                    val outputExt = request.format.fileExtension(sourceExt)
+                    val bytes = encodeBitmap(scaled, outputExt, quality)
+                    val processedPreview = decodeBytesToImageBitmap(bytes, 720)
+                        ?: fitPreview(scaled, 720).asImageBitmap()
+                    ProcessResult.Success(
+                        ProcessedImage(
+                            source = image,
+                            fileName = suggestedFileName(image.displayName, request.format),
+                            mimeType = mimeForExtension(outputExt),
+                            bytes = bytes,
+                            originalPreview = originalPreview,
+                            processedPreview = processedPreview,
+                        ),
+                    )
+                }.getOrElse { error ->
+                    ProcessResult.Failed(
+                        displayName = image.displayName,
+                        message = error.message ?: "Falha ao processar",
+                    )
+                }
+            }
+            results += result
+            onProgress(index + 1, images.size)
+        }
+        return results
+    }
+
+    actual suspend fun saveProcessed(
+        images: List<ProcessedImage>,
         onProgress: (done: Int, total: Int) -> Unit,
     ): List<ProcessOutcome> {
         if (images.isEmpty()) return emptyList()
         val activity = AndroidAppContext.requireActivity()
-        val quality = coerceQuality(request.qualityPercent)
-
         return if (images.size == 1) {
-            processSingle(activity, images.first(), request, quality, onProgress)
+            saveSingle(activity, images.first(), onProgress)
         } else {
-            processBatch(activity, images, request, quality, onProgress)
+            saveBatch(activity, images, onProgress)
         }
     }
 }
 
-private suspend fun processSingle(
+private suspend fun saveSingle(
     activity: ComponentActivity,
-    image: PickedImage,
-    request: ProcessRequest,
-    quality: Int,
+    image: ProcessedImage,
     onProgress: (done: Int, total: Int) -> Unit,
 ): List<ProcessOutcome> {
-    val encoded = withContext(Dispatchers.IO) {
-        runCatching { encodePicked(activity.contentResolver, image, request, quality) }
-    }.getOrElse { error ->
-        onProgress(1, 1)
-        return listOf(
-            ProcessOutcome.Failed(
-                displayName = image.displayName,
-                message = error.message ?: "Falha ao processar",
-            ),
-        )
-    }
-
     val destination = createDocumentUri(
         activity = activity,
-        mimeType = encoded.mimeType,
-        suggestedName = encoded.fileName,
+        mimeType = image.mimeType,
+        suggestedName = image.fileName,
     ) ?: return listOf(ProcessOutcome.Cancelled)
 
     return withContext(Dispatchers.IO) {
         runCatching {
             activity.contentResolver.openOutputStream(destination)?.use { stream ->
-                stream.write(encoded.bytes)
+                stream.write(image.bytes)
             } ?: error("Não foi possível gravar o arquivo")
             onProgress(1, 1)
-            listOf(ProcessOutcome.Saved(pathLabel = encoded.fileName))
+            listOf(ProcessOutcome.Saved(pathLabel = image.fileName))
         }.getOrElse { error ->
             onProgress(1, 1)
             listOf(
                 ProcessOutcome.Failed(
-                    displayName = image.displayName,
+                    displayName = image.source.displayName,
                     message = error.message ?: "Falha ao salvar",
                 ),
             )
@@ -114,11 +194,9 @@ private suspend fun processSingle(
     }
 }
 
-private suspend fun processBatch(
+private suspend fun saveBatch(
     activity: ComponentActivity,
-    images: List<PickedImage>,
-    request: ProcessRequest,
-    quality: Int,
+    images: List<ProcessedImage>,
     onProgress: (done: Int, total: Int) -> Unit,
 ): List<ProcessOutcome> {
     val treeUri = openDocumentTree(activity) ?: return listOf(ProcessOutcome.Cancelled)
@@ -132,23 +210,22 @@ private suspend fun processBatch(
     images.forEachIndexed { index, image ->
         val outcome = withContext(Dispatchers.IO) {
             runCatching {
-                val encoded = encodePicked(activity.contentResolver, image, request, quality)
-                val unique = uniqueFileName(encoded.fileName, usedNames)
+                val unique = uniqueFileName(image.fileName, usedNames)
                 usedNames += unique
                 val created = DocumentsContract.createDocument(
                     activity.contentResolver,
                     parentDoc,
-                    encoded.mimeType,
+                    image.mimeType,
                     unique,
                 ) ?: error("Não foi possível criar $unique")
                 activity.contentResolver.openOutputStream(created)?.use { stream ->
-                    stream.write(encoded.bytes)
+                    stream.write(image.bytes)
                 } ?: error("Não foi possível gravar $unique")
                 ProcessOutcome.Saved(pathLabel = unique)
             }.getOrElse { error ->
                 ProcessOutcome.Failed(
-                    displayName = image.displayName,
-                    message = error.message ?: "Falha ao processar",
+                    displayName = image.source.displayName,
+                    message = error.message ?: "Falha ao salvar",
                 )
             }
         }
@@ -158,34 +235,12 @@ private suspend fun processBatch(
     return outcomes
 }
 
-private data class EncodedImage(
-    val bytes: ByteArray,
-    val fileName: String,
-    val mimeType: String,
-)
-
-private fun encodePicked(
-    resolver: ContentResolver,
-    image: PickedImage,
-    request: ProcessRequest,
-    quality: Int,
-): EncodedImage {
-    val uri = Uri.parse(image.id)
-    val sourceBitmap = decodeBitmap(resolver, uri)
+private fun cachedSource(resolver: ContentResolver, image: PickedImage): Bitmap {
+    androidDecodeCache[image.id]?.let { return it }
+    val decoded = decodeBitmap(resolver, Uri.parse(image.id))
         ?: error("Não foi possível ler ${image.displayName}")
-    val scaled = scaleBitmap(sourceBitmap, request.maxWidth)
-    val sourceExt = sourceExtension(image.displayName, resolver.getType(uri))
-    val outputExt = request.format.fileExtension(sourceExt)
-    val bytes = encodeBitmap(scaled, outputExt, quality)
-    if (scaled !== sourceBitmap) {
-        scaled.recycle()
-    }
-    sourceBitmap.recycle()
-    return EncodedImage(
-        bytes = bytes,
-        fileName = suggestedFileName(image.displayName, request.format),
-        mimeType = mimeForExtension(outputExt),
-    )
+    androidDecodeCache[image.id] = decoded
+    return decoded
 }
 
 private fun scaleBitmap(bitmap: Bitmap, maxWidth: MaxWidth): Bitmap {
@@ -194,6 +249,15 @@ private fun scaleBitmap(bitmap: Bitmap, maxWidth: MaxWidth): Bitmap {
     val height = (bitmap.height * (width.toFloat() / bitmap.width.toFloat()))
         .roundToInt()
         .coerceAtLeast(1)
+    return Bitmap.createScaledBitmap(bitmap, width, height, true)
+}
+
+private fun fitPreview(bitmap: Bitmap, maxEdge: Int): Bitmap {
+    val longest = maxOf(bitmap.width, bitmap.height)
+    if (longest <= maxEdge) return bitmap
+    val scale = maxEdge.toFloat() / longest.toFloat()
+    val width = (bitmap.width * scale).roundToInt().coerceAtLeast(1)
+    val height = (bitmap.height * scale).roundToInt().coerceAtLeast(1)
     return Bitmap.createScaledBitmap(bitmap, width, height, true)
 }
 
@@ -206,6 +270,12 @@ private fun decodeBitmap(resolver: ContentResolver, uri: Uri): Bitmap? {
     } else {
         resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) }
     }
+}
+
+private fun decodeBytesToImageBitmap(bytes: ByteArray, maxEdge: Int): ImageBitmap? {
+    val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return null
+    val preview = fitPreview(bitmap, maxEdge)
+    return preview.asImageBitmap()
 }
 
 private fun encodeBitmap(bitmap: Bitmap, extension: String, quality: Int): ByteArray {

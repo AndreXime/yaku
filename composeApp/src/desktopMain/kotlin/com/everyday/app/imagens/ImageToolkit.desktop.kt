@@ -1,5 +1,7 @@
 package com.everyday.app.imagens
 
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.toComposeImageBitmap
 import java.awt.FileDialog
 import java.awt.Frame
 import java.awt.Graphics2D
@@ -21,6 +23,8 @@ import kotlinx.coroutines.withContext
 import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Image as SkiaImage
 
+private val desktopDecodeCache = mutableMapOf<String, BufferedImage>()
+
 actual object ImageToolkit {
     actual suspend fun pickImages(): List<PickedImage> = onEdt {
         val dialog = FileDialog(null as Frame?, "Escolher imagens", FileDialog.LOAD)
@@ -37,54 +41,126 @@ actual object ImageToolkit {
         dialog.isVisible = true
         val files = dialog.files
         if (files.isNullOrEmpty()) {
+            desktopDecodeCache.clear()
             emptyList()
         } else {
-            files.map { file ->
+            val picked = files.map { file ->
                 PickedImage(
                     id = file.absolutePath,
                     displayName = file.name,
                     byteSize = file.length(),
                 )
             }
+            desktopDecodeCache.keys.retainAll(picked.map { it.id }.toSet())
+            picked
         }
     }
 
-    actual suspend fun processAndSave(
+    actual suspend fun loadPreviews(
+        images: List<PickedImage>,
+        maxEdge: Int,
+    ): List<ImagePreviewItem> = withContext(Dispatchers.IO) {
+        images.mapNotNull { image ->
+            runCatching {
+                val source = cachedSource(image)
+                val preview = fitPreview(source, maxEdge)
+                ImagePreviewItem(
+                    source = image,
+                    preview = bufferedToImageBitmap(preview),
+                )
+            }.getOrNull()
+        }
+    }
+
+    actual suspend fun livePreviews(
+        images: List<PickedImage>,
+        request: ProcessRequest,
+        maxEdge: Int,
+    ): List<LivePreview> = withContext(Dispatchers.IO) {
+        val quality = coerceQuality(request.qualityPercent)
+        images.mapNotNull { image ->
+            runCatching {
+                val source = cachedSource(image)
+                val originalPreview = bufferedToImageBitmap(fitPreview(source, maxEdge))
+                val scaled = scaleImage(source, request.maxWidth)
+                val previewBase = fitPreview(scaled, maxEdge)
+                val sourceExt = File(image.id).extension.lowercase()
+                val outputExt = request.format.fileExtension(sourceExt)
+                val previewBytes = encodeImage(previewBase, outputExt, quality)
+                val processedPreview = bytesToImageBitmap(previewBytes)
+                    ?: bufferedToImageBitmap(previewBase)
+                LivePreview(
+                    source = image,
+                    originalPreview = originalPreview,
+                    processedPreview = processedPreview,
+                )
+            }.getOrNull()
+        }
+    }
+
+    actual suspend fun processImages(
         images: List<PickedImage>,
         request: ProcessRequest,
         onProgress: (done: Int, total: Int) -> Unit,
+    ): List<ProcessResult> {
+        val quality = coerceQuality(request.qualityPercent)
+        val results = mutableListOf<ProcessResult>()
+        images.forEachIndexed { index, image ->
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    val file = File(image.id)
+                    require(file.isFile) { "Arquivo não encontrado: ${image.displayName}" }
+                    val source = cachedSource(image)
+                    val originalPreview = bufferedToImageBitmap(fitPreview(source, 720))
+                    val scaled = scaleImage(source, request.maxWidth)
+                    val sourceExt = file.extension.lowercase()
+                    val outputExt = request.format.fileExtension(sourceExt)
+                    val bytes = encodeImage(scaled, outputExt, quality)
+                    val processedPreview = bytesToImageBitmap(bytes)
+                        ?: bufferedToImageBitmap(fitPreview(scaled, 720))
+                    ProcessResult.Success(
+                        ProcessedImage(
+                            source = image,
+                            fileName = suggestedFileName(image.displayName, request.format),
+                            mimeType = mimeForExtension(outputExt),
+                            bytes = bytes,
+                            originalPreview = originalPreview,
+                            processedPreview = processedPreview,
+                        ),
+                    )
+                }.getOrElse { error ->
+                    ProcessResult.Failed(
+                        displayName = image.displayName,
+                        message = error.message ?: "Falha ao processar",
+                    )
+                }
+            }
+            results += result
+            onProgress(index + 1, images.size)
+        }
+        return results
+    }
+
+    actual suspend fun saveProcessed(
+        images: List<ProcessedImage>,
+        onProgress: (done: Int, total: Int) -> Unit,
     ): List<ProcessOutcome> {
         if (images.isEmpty()) return emptyList()
-        val quality = coerceQuality(request.qualityPercent)
         return if (images.size == 1) {
-            processSingle(images.first(), request, quality, onProgress)
+            saveSingle(images.first(), onProgress)
         } else {
-            processBatch(images, request, quality, onProgress)
+            saveBatch(images, onProgress)
         }
     }
 }
 
-private suspend fun processSingle(
-    image: PickedImage,
-    request: ProcessRequest,
-    quality: Int,
+private suspend fun saveSingle(
+    image: ProcessedImage,
     onProgress: (done: Int, total: Int) -> Unit,
 ): List<ProcessOutcome> {
-    val encoded = withContext(Dispatchers.IO) {
-        runCatching { encodePicked(image, request, quality) }
-    }.getOrElse { error ->
-        onProgress(1, 1)
-        return listOf(
-            ProcessOutcome.Failed(
-                displayName = image.displayName,
-                message = error.message ?: "Falha ao processar",
-            ),
-        )
-    }
-
     val destination = onEdt {
         val dialog = FileDialog(null as Frame?, "Salvar imagem", FileDialog.SAVE)
-        dialog.file = encoded.fileName
+        dialog.file = image.fileName
         dialog.isVisible = true
         val dir = dialog.directory
         val name = dialog.file
@@ -97,14 +173,14 @@ private suspend fun processSingle(
 
     return withContext(Dispatchers.IO) {
         runCatching {
-            destination.writeBytes(encoded.bytes)
+            destination.writeBytes(image.bytes)
             onProgress(1, 1)
             listOf(ProcessOutcome.Saved(pathLabel = destination.absolutePath))
         }.getOrElse { error ->
             onProgress(1, 1)
             listOf(
                 ProcessOutcome.Failed(
-                    displayName = image.displayName,
+                    displayName = image.source.displayName,
                     message = error.message ?: "Falha ao salvar",
                 ),
             )
@@ -112,10 +188,8 @@ private suspend fun processSingle(
     }
 }
 
-private suspend fun processBatch(
-    images: List<PickedImage>,
-    request: ProcessRequest,
-    quality: Int,
+private suspend fun saveBatch(
+    images: List<ProcessedImage>,
     onProgress: (done: Int, total: Int) -> Unit,
 ): List<ProcessOutcome> {
     val folder = onEdt {
@@ -129,20 +203,18 @@ private suspend fun processBatch(
 
     val usedNames = folder.list()?.toMutableSet() ?: mutableSetOf()
     val outcomes = mutableListOf<ProcessOutcome>()
-
     images.forEachIndexed { index, image ->
         val outcome = withContext(Dispatchers.IO) {
             runCatching {
-                val encoded = encodePicked(image, request, quality)
-                val unique = uniqueFileName(encoded.fileName, usedNames)
+                val unique = uniqueFileName(image.fileName, usedNames)
                 usedNames += unique
                 val target = File(folder, unique)
-                target.writeBytes(encoded.bytes)
+                target.writeBytes(image.bytes)
                 ProcessOutcome.Saved(pathLabel = target.absolutePath)
             }.getOrElse { error ->
                 ProcessOutcome.Failed(
-                    displayName = image.displayName,
-                    message = error.message ?: "Falha ao processar",
+                    displayName = image.source.displayName,
+                    message = error.message ?: "Falha ao salvar",
                 )
             }
         }
@@ -152,27 +224,13 @@ private suspend fun processBatch(
     return outcomes
 }
 
-private data class EncodedImage(
-    val bytes: ByteArray,
-    val fileName: String,
-)
-
-private fun encodePicked(
-    image: PickedImage,
-    request: ProcessRequest,
-    quality: Int,
-): EncodedImage {
+private fun cachedSource(image: PickedImage): BufferedImage {
+    desktopDecodeCache[image.id]?.let { return it }
     val file = File(image.id)
     require(file.isFile) { "Arquivo não encontrado: ${image.displayName}" }
-    val source = decodeImage(file)
-    val scaled = scaleImage(source, request.maxWidth)
-    val sourceExt = file.extension.lowercase()
-    val outputExt = request.format.fileExtension(sourceExt)
-    val bytes = encodeImage(scaled, outputExt, quality)
-    return EncodedImage(
-        bytes = bytes,
-        fileName = suggestedFileName(image.displayName, request.format),
-    )
+    val decoded = decodeImage(file)
+    desktopDecodeCache[image.id] = decoded
+    return decoded
 }
 
 private fun decodeImage(file: File): BufferedImage {
@@ -196,6 +254,20 @@ private fun scaleImage(source: BufferedImage, maxWidth: MaxWidth): BufferedImage
     val output = BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB)
     val graphics = output.createGraphics()
     graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR)
+    graphics.drawImage(scaled, 0, 0, null)
+    graphics.dispose()
+    return output
+}
+
+private fun fitPreview(source: BufferedImage, maxEdge: Int): BufferedImage {
+    val longest = maxOf(source.width, source.height)
+    if (longest <= maxEdge) return source
+    val scale = maxEdge.toFloat() / longest.toFloat()
+    val width = (source.width * scale).roundToInt().coerceAtLeast(1)
+    val height = (source.height * scale).roundToInt().coerceAtLeast(1)
+    val scaled = source.getScaledInstance(width, height, Image.SCALE_SMOOTH)
+    val output = BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB)
+    val graphics = output.createGraphics()
     graphics.drawImage(scaled, 0, 0, null)
     graphics.dispose()
     return output
@@ -265,10 +337,27 @@ private fun ensureArgb(source: BufferedImage): BufferedImage {
     return argb
 }
 
-/**
- * Abre diálogos AWT/Swing fora do dispatcher do Compose.
- * Chamar FileDialog no Main/EDT do Compose quebra o machinery de coroutines no clique.
- */
+private fun bufferedToImageBitmap(image: BufferedImage): ImageBitmap {
+    val stream = ByteArrayOutputStream()
+    ImageIO.write(ensureArgb(image), "png", stream)
+    return bytesToImageBitmap(stream.toByteArray())
+        ?: error("Falha ao criar preview")
+}
+
+private fun bytesToImageBitmap(bytes: ByteArray): ImageBitmap? {
+    val skia = SkiaImage.makeFromEncoded(bytes) ?: return null
+    return skia.toComposeImageBitmap()
+}
+
+private fun mimeForExtension(extension: String): String = when (extension.lowercase()) {
+    "jpg", "jpeg" -> "image/jpeg"
+    "webp" -> "image/webp"
+    "png" -> "image/png"
+    "gif" -> "image/gif"
+    "bmp" -> "image/bmp"
+    else -> "application/octet-stream"
+}
+
 private suspend fun <T> onEdt(block: () -> T): T = withContext(Dispatchers.IO) {
     var result: Result<T>? = null
     SwingUtilities.invokeAndWait {
