@@ -95,7 +95,7 @@ fun WashiPrimaryButton(
             disabledContentColor = YakuOnLacquer.copy(alpha = 0.7f),
         ),
     ) {
-        Text(text = text, style = MaterialTheme.typography.labelLarge.copy(color = YakuOnLacquer))
+        Text(text = text, style = MaterialTheme.typography.labelLarge)
     }
 }
 
