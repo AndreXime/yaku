@@ -21,4 +21,14 @@ class MainActivity : ComponentActivity() {
             App(database = database)
         }
     }
+
+    override fun onStart() {
+        super.onStart()
+        AndroidAppContext.attachActivity(this)
+    }
+
+    override fun onStop() {
+        AndroidAppContext.detachActivity(this)
+        super.onStop()
+    }
 }
