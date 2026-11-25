@@ -9,13 +9,15 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -40,6 +42,7 @@ import com.yaku.app.imagens.ImagensScreen
 import com.yaku.app.navigation.YakuScreen
 import com.yaku.app.passwords.PasswordsScreen
 import com.yaku.app.profile.ProfileScreen
+import com.yaku.app.theme.YakuContentMaxWidth
 import com.yaku.app.theme.YakuTheme
 import com.yaku.app.ui.WashiHairline
 import com.yaku.app.ui.YakuMotion
@@ -112,29 +115,39 @@ fun App(
                 modifier = contentModifier,
                 contentAlignment = Alignment.TopStart,
             ) { target ->
-                Box(modifier = Modifier.fillMaxSize()) {
-                    when (target) {
-                        YakuScreen.Home -> HomeScreen(
-                            onOpen = { screen = it },
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                        YakuScreen.Expenses -> ExpensesScreen(
-                            database = database,
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                        YakuScreen.Catalog -> CatalogScreen(
-                            database = database,
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                        YakuScreen.Passwords -> PasswordsScreen(modifier = Modifier.fillMaxSize())
-                        YakuScreen.Converter -> ConverterScreen(
-                            database = database,
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                        YakuScreen.Contas -> ContasScreen(modifier = Modifier.fillMaxSize())
-                        YakuScreen.Cores -> CoresScreen(modifier = Modifier.fillMaxSize())
-                        YakuScreen.Imagens -> ImagensScreen(modifier = Modifier.fillMaxSize())
-                        YakuScreen.Profile -> ProfileScreen(modifier = Modifier.fillMaxSize())
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.TopCenter,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .widthIn(max = YakuContentMaxWidth)
+                            .fillMaxWidth()
+                            .fillMaxHeight(),
+                    ) {
+                        when (target) {
+                            YakuScreen.Home -> HomeScreen(
+                                onOpen = { screen = it },
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                            YakuScreen.Expenses -> ExpensesScreen(
+                                database = database,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                            YakuScreen.Catalog -> CatalogScreen(
+                                database = database,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                            YakuScreen.Passwords -> PasswordsScreen(modifier = Modifier.fillMaxSize())
+                            YakuScreen.Converter -> ConverterScreen(
+                                database = database,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                            YakuScreen.Contas -> ContasScreen(modifier = Modifier.fillMaxSize())
+                            YakuScreen.Cores -> CoresScreen(modifier = Modifier.fillMaxSize())
+                            YakuScreen.Imagens -> ImagensScreen(modifier = Modifier.fillMaxSize())
+                            YakuScreen.Profile -> ProfileScreen(modifier = Modifier.fillMaxSize())
+                        }
                     }
                 }
             }
