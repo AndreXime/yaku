@@ -1,5 +1,9 @@
 package com.everyday.app
 
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.res.loadImageBitmap
+import androidx.compose.ui.res.useResource
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.application
@@ -9,10 +13,14 @@ import com.everyday.app.data.createDatabase
 
 fun main() = application {
     val database = createDatabase(DriverFactory())
-    val windowState = rememberWindowState(placement = WindowPlacement.Fullscreen)
+    val windowState = rememberWindowState(placement = WindowPlacement.Maximized)
+    val appIcon = remember {
+        BitmapPainter(useResource("app_icon.png", ::loadImageBitmap))
+    }
     Window(
         onCloseRequest = ::exitApplication,
         title = "Everyday",
+        icon = appIcon,
         state = windowState,
     ) {
         App(database = database)

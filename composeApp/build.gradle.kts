@@ -80,6 +80,26 @@ compose.desktop {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "Everyday"
             packageVersion = "0.1.0"
+            description = "Everyday: utilitários do dia a dia"
+            copyright = "© 2026 Everyday"
+            vendor = "Everyday"
+            linux {
+                iconFile.set(project.file("icons/icon.png"))
+                packageName = "everyday"
+                debMaintainer = "everyday@local"
+                menuGroup = "Office"
+                appCategory = "Utility"
+            }
+            windows {
+                iconFile.set(project.file("icons/icon.ico"))
+                menuGroup = "Everyday"
+                upgradeUuid = "6F2C1B9A-4E7D-4A51-9C3E-8B1D2F0A7E65"
+            }
+            macOS {
+                iconFile.set(project.file("icons/icon.icns"))
+                bundleID = "com.everyday.app"
+                dockName = "Everyday"
+            }
         }
     }
 }
