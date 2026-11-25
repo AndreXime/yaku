@@ -37,6 +37,7 @@ import com.everyday.app.cores.CoresScreen
 import com.everyday.app.data.EverydayDatabase
 import com.everyday.app.expenses.ExpensesScreen
 import com.everyday.app.hub.HomeScreen
+import com.everyday.app.imagens.ImagensScreen
 import com.everyday.app.navigation.EverydayScreen
 import com.everyday.app.passwords.PasswordsScreen
 import com.everyday.app.profile.ProfileScreen
@@ -125,6 +126,7 @@ fun App(
                         )
                         EverydayScreen.Contas -> ContasScreen(modifier = Modifier.fillMaxSize())
                         EverydayScreen.Cores -> CoresScreen(modifier = Modifier.fillMaxSize())
+                        EverydayScreen.Imagens -> ImagensScreen(modifier = Modifier.fillMaxSize())
                         EverydayScreen.Profile -> ProfileScreen(modifier = Modifier.fillMaxSize())
                     }
                 }

@@ -22,6 +22,7 @@ class ColorTest {
         assertEquals(Color(0xFF6B5A3E), TileConverter)
         assertEquals(Color(0xFF4A5C6B), TileContas)
         assertEquals(Color(0xFF7A4E3A), TileCores)
+        assertEquals(Color(0xFF4E5C6B), TileImagens)
         assertEquals(Color(0xFF5A5E5C), TileProfile)
     }
 }

@@ -13,6 +13,7 @@ class EverydayScreenTest {
         assertEquals("Conversor", EverydayScreen.Converter.title)
         assertEquals("Contas", EverydayScreen.Contas.title)
         assertEquals("Cores", EverydayScreen.Cores.title)
+        assertEquals("Imagens", EverydayScreen.Imagens.title)
         assertEquals("Perfil", EverydayScreen.Profile.title)
     }
 }

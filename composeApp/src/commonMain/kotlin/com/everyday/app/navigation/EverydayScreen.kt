@@ -8,5 +8,6 @@ sealed class EverydayScreen(val title: String) {
     data object Converter : EverydayScreen("Conversor")
     data object Contas : EverydayScreen("Contas")
     data object Cores : EverydayScreen("Cores")
+    data object Imagens : EverydayScreen("Imagens")
     data object Profile : EverydayScreen("Perfil")
 }
