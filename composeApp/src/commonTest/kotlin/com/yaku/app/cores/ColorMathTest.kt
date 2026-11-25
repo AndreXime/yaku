@@ -10,7 +10,7 @@ import kotlin.test.assertTrue
 class ColorMathTest {
     @Test
     fun parseHex_acceptsHashAndShort() {
-        assertEquals(RgbColor(11, 92, 85), parseHex("#0B5C55"))
+        assertEquals(RgbColor(184, 66, 42), parseHex("#B8422A"))
         assertEquals(RgbColor(255, 0, 0), parseHex("#f00"))
         assertNull(parseHex("zzzzzz"))
         assertNull(parseHex("#12"))
@@ -18,14 +18,14 @@ class ColorMathTest {
 
     @Test
     fun rgbHexRoundTrip() {
-        val rgb = RgbColor(11, 92, 85)
-        assertEquals("#0B5C55", rgbToHex(rgb))
+        val rgb = RgbColor(184, 66, 42)
+        assertEquals("#B8422A", rgbToHex(rgb))
         assertEquals(rgb, parseHex(rgbToHex(rgb)))
     }
 
     @Test
     fun rgbHslRoundTripApprox() {
-        val original = RgbColor(11, 92, 85)
+        val original = RgbColor(184, 66, 42)
         val back = hslToRgb(rgbToHsl(original))
         assertTrue(abs(original.r - back.r) <= 1)
         assertTrue(abs(original.g - back.g) <= 1)

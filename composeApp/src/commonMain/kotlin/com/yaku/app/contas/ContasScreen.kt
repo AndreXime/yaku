@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -17,9 +18,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import com.yaku.app.ui.QuietCard
+import com.yaku.app.theme.YakuLacquer
 import com.yaku.app.ui.VerticalScrollContainer
+import com.yaku.app.ui.WashiHairline
+import com.yaku.app.ui.WashiSheetHeader
 import kotlin.math.round
 
 private enum class ContasSection {
@@ -41,9 +45,14 @@ fun ContasScreen(modifier: Modifier = Modifier) {
 
     VerticalScrollContainer(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(20.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        contentPadding = PaddingValues(24.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
+        WashiSheetHeader(
+            title = "Contas",
+            subtitle = "Porcentagem, desconto e juros",
+        )
+
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -53,9 +62,15 @@ fun ContasScreen(modifier: Modifier = Modifier) {
                     selected = section == item,
                     onClick = { section = item },
                     label = { Text(item.label()) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = YakuLacquer,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                    ),
                 )
             }
         }
+
+        WashiHairline()
 
         when (section) {
             ContasSection.Percentage -> PercentageSection()
@@ -72,7 +87,7 @@ private fun PercentageSection() {
     var firstInput by remember { mutableStateOf("") }
     var secondInput by remember { mutableStateOf("") }
 
-    QuietCard {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
             text = "Porcentagem",
             style = MaterialTheme.typography.titleMedium,
@@ -109,7 +124,9 @@ private fun PercentageSection() {
         )
         Text(
             text = percentageResultText(mode, firstInput, secondInput),
-            style = MaterialTheme.typography.headlineSmall,
+            style = MaterialTheme.typography.headlineSmall.copy(
+                fontFamily = FontFamily.Monospace,
+            ),
             color = MaterialTheme.colorScheme.onSurface,
         )
     }
@@ -128,7 +145,7 @@ private fun DiscountSection() {
         null
     }
 
-    QuietCard {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
             text = "Desconto",
             style = MaterialTheme.typography.titleMedium,
@@ -157,11 +174,15 @@ private fun DiscountSection() {
             else -> {
                 Text(
                     text = "Desconto: R$ ${result.discountAmount.formatMoney()}",
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontFamily = FontFamily.Monospace,
+                    ),
                 )
                 Text(
                     text = "Preço final: R$ ${result.finalPrice.formatMoney()}",
-                    style = MaterialTheme.typography.headlineSmall,
+                    style = MaterialTheme.typography.headlineSmall.copy(
+                        fontFamily = FontFamily.Monospace,
+                    ),
                 )
             }
         }
@@ -190,7 +211,7 @@ private fun InvestmentSection() {
         null
     }
 
-    QuietCard {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
             text = "Investimento",
             style = MaterialTheme.typography.titleMedium,
@@ -236,11 +257,15 @@ private fun InvestmentSection() {
             else -> {
                 Text(
                     text = "Montante: R$ ${result.finalAmount.formatMoney()}",
-                    style = MaterialTheme.typography.headlineSmall,
+                    style = MaterialTheme.typography.headlineSmall.copy(
+                        fontFamily = FontFamily.Monospace,
+                    ),
                 )
                 Text(
                     text = "Juros: R$ ${result.interestEarned.formatMoney()}",
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontFamily = FontFamily.Monospace,
+                    ),
                 )
             }
         }

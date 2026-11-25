@@ -8,10 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -25,9 +22,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import com.yaku.app.ui.QuietCard
 import com.yaku.app.ui.VerticalScrollContainer
+import com.yaku.app.ui.WashiHairline
+import com.yaku.app.ui.WashiPrimaryButton
+import com.yaku.app.ui.WashiSheetHeader
+import com.yaku.app.ui.WashiTextButton
 
 @Composable
 fun PasswordsScreen(modifier: Modifier = Modifier) {
@@ -40,13 +41,20 @@ fun PasswordsScreen(modifier: Modifier = Modifier) {
 
     VerticalScrollContainer(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        QuietCard {
+        WashiSheetHeader(
+            title = "Senhas",
+            subtitle = "Gerador com opções ajustáveis",
+        )
+
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 text = if (password.isEmpty()) "Nenhuma senha ainda" else password,
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontFamily = if (password.isEmpty()) FontFamily.Default else FontFamily.Monospace,
+                ),
                 color = if (password.isEmpty()) {
                     MaterialTheme.colorScheme.onSurfaceVariant
                 } else {
@@ -62,6 +70,8 @@ fun PasswordsScreen(modifier: Modifier = Modifier) {
             }
         }
 
+        WashiHairline()
+
         Text(
             text = "Tamanho: ${length.toInt()}",
             style = MaterialTheme.typography.bodyLarge,
@@ -75,7 +85,9 @@ fun PasswordsScreen(modifier: Modifier = Modifier) {
         LabeledSwitch(label = "Números", checked = digits, onChange = { digits = it })
         LabeledSwitch(label = "Símbolos", checked = symbols, onChange = { symbols = it })
 
-        Button(
+        Spacer(modifier = Modifier.height(4.dp))
+        WashiPrimaryButton(
+            text = "Gerar",
             onClick = {
                 password = generatePassword(
                     length = length.toInt(),
@@ -84,26 +96,15 @@ fun PasswordsScreen(modifier: Modifier = Modifier) {
                     symbols = symbols,
                 )
             },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(48.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-            ),
-        ) {
-            Text("Gerar")
-        }
+            modifier = Modifier.fillMaxWidth(),
+        )
 
         if (password.isNotEmpty()) {
-            OutlinedButton(
+            WashiTextButton(
+                text = "Copiar",
                 onClick = { clipboard.setText(AnnotatedString(password)) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp),
-            ) {
-                Text("Copiar")
-            }
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }

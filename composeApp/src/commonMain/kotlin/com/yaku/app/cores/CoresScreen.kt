@@ -20,17 +20,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,10 +39,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
-import com.yaku.app.ui.QuietCard
 import com.yaku.app.ui.VerticalLazyContainer
 import com.yaku.app.ui.VerticalLazyGridContainer
 import com.yaku.app.ui.VerticalScrollContainer
+import com.yaku.app.ui.WashiHairline
+import com.yaku.app.ui.WashiIndexRow
+import com.yaku.app.ui.WashiListRow
+import com.yaku.app.ui.WashiPanel
+import com.yaku.app.ui.WashiSheetHeader
+import com.yaku.app.ui.WashiTextButton
 import kotlin.math.roundToInt
 
 @Composable
@@ -78,61 +80,45 @@ private fun CoresHub(
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val useGrid = maxWidth >= 840.dp
+        val categories = CoresCategory.entries
         if (useGrid) {
             VerticalLazyGridContainer(
                 columns = GridCells.Fixed(2),
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(20.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                contentPadding = PaddingValues(horizontal = 28.dp, vertical = 24.dp),
+                horizontalArrangement = Arrangement.spacedBy(40.dp),
+                verticalArrangement = Arrangement.spacedBy(0.dp),
             ) {
-                items(CoresCategory.entries) { category ->
-                    CategoryCard(category = category, onOpen = onOpen)
+                itemsIndexed(categories, key = { _, category -> category.name }) { index, category ->
+                    WashiIndexRow(
+                        title = category.title,
+                        subtitle = category.description,
+                        icon = category.icon,
+                        onClick = { onOpen(category) },
+                        modifier = if (index % 2 == 1) Modifier.padding(top = 24.dp) else Modifier,
+                    )
                 }
             }
         } else {
             VerticalLazyContainer(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                contentPadding = PaddingValues(24.dp),
+                verticalArrangement = Arrangement.spacedBy(0.dp),
             ) {
-                items(CoresCategory.entries) { category ->
-                    CategoryCard(category = category, onOpen = onOpen)
+                item {
+                    WashiSheetHeader(
+                        title = "Cores",
+                        subtitle = "Picker, cartelas e nomes",
+                    )
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun CategoryCard(
-    category: CoresCategory,
-    onOpen: (CoresCategory) -> Unit,
-) {
-    QuietCard(onClick = { onOpen(category) }) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Icon(
-                imageVector = category.icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .padding(8.dp),
-            )
-            Column(modifier = Modifier.weight(1f)) {
-                Text(text = category.title, style = MaterialTheme.typography.titleMedium)
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = category.description,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                itemsIndexed(categories, key = { _, category -> category.name }) { _, category ->
+                    WashiIndexRow(
+                        title = category.title,
+                        subtitle = category.description,
+                        icon = category.icon,
+                        onClick = { onOpen(category) },
+                    )
+                }
             }
         }
     }
@@ -150,14 +136,11 @@ private fun CoresDetail(
         CoresCategory.Picker, CoresCategory.Wheel -> {
             VerticalScrollContainer(
                 modifier = modifier.fillMaxSize(),
-                contentPadding = PaddingValues(20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                contentPadding = PaddingValues(24.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                TextButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
-                    Text("Categorias")
-                }
-                Text(text = category.title, style = MaterialTheme.typography.headlineSmall)
+                WashiTextButton(text = "Categorias", onClick = onBack, lacquer = false)
+                WashiSheetHeader(title = category.title, subtitle = category.description)
                 if (category == CoresCategory.Picker) {
                     PickerSection(
                         currentHex = currentHex,
@@ -175,14 +158,11 @@ private fun CoresDetail(
             Column(
                 modifier = modifier
                     .fillMaxSize()
-                    .padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                    .padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                TextButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
-                    Text("Categorias")
-                }
-                Text(text = category.title, style = MaterialTheme.typography.headlineSmall)
+                WashiTextButton(text = "Categorias", onClick = onBack, lacquer = false)
+                WashiSheetHeader(title = category.title, subtitle = category.description)
                 if (category == CoresCategory.Chart) {
                     ChartSection(
                         onColorChange = onColorChange,
@@ -211,16 +191,16 @@ private fun PickerSection(
     var harmony by remember { mutableStateOf(ColorHarmony.Analogous) }
 
     Column(
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
-        QuietCard {
+        WashiPanel {
             NativeColorPicker(
                 hex = currentHex,
                 onHexChange = onColorChange,
             )
         }
 
-        QuietCard {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             ColorPreview(hex = currentHex)
             Text(
                 text = "RGB ${rgb.r}, ${rgb.g}, ${rgb.b} · HSL ${hsl.h.roundToInt()}, ${(hsl.s * 100f).roundToInt()}, ${(hsl.l * 100f).roundToInt()}",
@@ -229,7 +209,9 @@ private fun PickerSection(
             )
         }
 
-        QuietCard {
+        WashiHairline()
+
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Harmonias", style = MaterialTheme.typography.titleMedium)
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -249,7 +231,7 @@ private fun PickerSection(
             )
         }
 
-        QuietCard {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Tints", style = MaterialTheme.typography.titleMedium)
             SwatchRow(colors = tints(hsl).map { rgbToHex(hslToRgb(it)) }, onSelect = onColorChange)
             Text("Shades", style = MaterialTheme.typography.titleMedium)
@@ -258,19 +240,18 @@ private fun PickerSection(
             SwatchRow(colors = tones(hsl).map { rgbToHex(hslToRgb(it)) }, onSelect = onColorChange)
         }
 
-        QuietCard {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Estilos", style = MaterialTheme.typography.titleMedium)
             Text(
                 text = cssBlock(currentHex),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            OutlinedButton(
+            WashiTextButton(
+                text = "Copiar CSS / SCSS / HTML",
                 onClick = { clipboard.setText(AnnotatedString(cssBlock(currentHex))) },
                 modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text("Copiar CSS / SCSS / HTML")
-            }
+            )
         }
     }
 }
@@ -280,7 +261,7 @@ private fun WheelSection(
     currentHex: String,
     onColorChange: (String) -> Unit,
 ) {
-    QuietCard {
+    WashiPanel {
         ColorWheelPanel(
             hex = currentHex,
             onHexChange = onColorChange,
@@ -367,33 +348,14 @@ private fun NamesSection(
                     Text(text = group.title, style = MaterialTheme.typography.titleMedium)
                 }
                 items(group.colors, key = { "${group.title}-${it.name}" }) { swatch ->
-                    QuietCard(
+                    WashiListRow(
+                        title = swatch.name,
+                        subtitle = swatch.hex,
                         onClick = {
                             onColorChange(swatch.hex)
                             clipboard.setText(AnnotatedString(swatch.hex))
                         },
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(36.dp)
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(swatch.hex.toComposeColor())
-                                    .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp)),
-                            )
-                            Column {
-                                Text(swatch.name, style = MaterialTheme.typography.titleSmall)
-                                Text(
-                                    swatch.hex,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        }
-                    }
+                    )
                 }
             }
         }

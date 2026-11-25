@@ -15,14 +15,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -38,8 +36,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
-import com.yaku.app.ui.QuietCard
+import com.yaku.app.theme.YakuLacquer
 import com.yaku.app.ui.VerticalScrollContainer
+import com.yaku.app.ui.WashiHairline
+import com.yaku.app.ui.WashiPanel
+import com.yaku.app.ui.WashiPrimaryButton
+import com.yaku.app.ui.WashiSheetHeader
+import com.yaku.app.ui.WashiTextButton
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -75,7 +78,6 @@ fun ImagensScreen(modifier: Modifier = Modifier) {
             progress = null
             return@LaunchedEffect
         }
-        // Pequeno debounce só no slider para não enfileirar encodes a cada pixel.
         delay(120)
         previewBusy = true
         progress = 0 to images.size
@@ -92,12 +94,18 @@ fun ImagensScreen(modifier: Modifier = Modifier) {
 
     VerticalScrollContainer(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(20.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        contentPadding = PaddingValues(24.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
-        QuietCard {
+        WashiSheetHeader(
+            title = "Imagens",
+            subtitle = "Compressão e conversão em lote",
+        )
+
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Arquivos", style = MaterialTheme.typography.titleMedium)
-            Button(
+            WashiPrimaryButton(
+                text = "Escolher imagens",
                 onClick = {
                     scope.launch {
                         picking = true
@@ -109,13 +117,7 @@ fun ImagensScreen(modifier: Modifier = Modifier) {
                 },
                 enabled = !picking && !saving,
                 modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                ),
-            ) {
-                Text("Escolher imagens")
-            }
+            )
 
             when {
                 images.isEmpty() -> Text(
@@ -142,30 +144,33 @@ fun ImagensScreen(modifier: Modifier = Modifier) {
                         text = "${item.source.displayName} → ${item.fileName} · ${formatByteSize(item.bytes.size.toLong())}",
                         style = MaterialTheme.typography.bodyMedium,
                     )
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            PreviewBlock(
-                                title = "Upload",
-                                bitmap = item.originalPreview,
-                                loading = false,
-                            )
-                        }
-                        Column(modifier = Modifier.weight(1f)) {
-                            PreviewBlock(
-                                title = "Resultado",
-                                bitmap = item.processedPreview,
-                                loading = previewBusy,
-                            )
+                    WashiPanel {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                PreviewBlock(
+                                    title = "Upload",
+                                    bitmap = item.originalPreview,
+                                    loading = false,
+                                )
+                            }
+                            Column(modifier = Modifier.weight(1f)) {
+                                PreviewBlock(
+                                    title = "Resultado",
+                                    bitmap = item.processedPreview,
+                                    loading = previewBusy,
+                                )
+                            }
                         }
                     }
                 }
             }
 
-            if (images.isNotEmpty()) {
-                TextButton(
+            if (images.isNotEmpty() && !picking && !saving) {
+                WashiTextButton(
+                    text = "Limpar",
                     onClick = {
                         images = emptyList()
                         processed = emptyList()
@@ -173,14 +178,14 @@ fun ImagensScreen(modifier: Modifier = Modifier) {
                         outcomes = emptyList()
                         progress = null
                     },
-                    enabled = !picking && !saving,
-                ) {
-                    Text("Limpar")
-                }
+                    lacquer = false,
+                )
             }
         }
 
-        QuietCard {
+        WashiHairline()
+
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Qualidade", style = MaterialTheme.typography.titleMedium)
             Text(
                 text = if (quality == 100) "Original (100%)" else "$quality%",
@@ -199,7 +204,7 @@ fun ImagensScreen(modifier: Modifier = Modifier) {
             )
         }
 
-        QuietCard {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Largura máxima", style = MaterialTheme.typography.titleMedium)
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -211,12 +216,16 @@ fun ImagensScreen(modifier: Modifier = Modifier) {
                         onClick = { maxWidth = option },
                         enabled = !saving,
                         label = { Text(option.label()) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = YakuLacquer,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                        ),
                     )
                 }
             }
         }
 
-        QuietCard {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Formato", style = MaterialTheme.typography.titleMedium)
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -228,12 +237,18 @@ fun ImagensScreen(modifier: Modifier = Modifier) {
                         onClick = { format = option },
                         enabled = !saving,
                         label = { Text(option.label()) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = YakuLacquer,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                        ),
                     )
                 }
             }
         }
 
-        QuietCard {
+        WashiHairline()
+
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             val qualityLabel = if (quality == 100) "Original" else "$quality%"
             Text(
                 text = "${images.size} imagem(ns) · ${format.label()} · ${maxWidth.label()} · $qualityLabel",
@@ -248,7 +263,8 @@ fun ImagensScreen(modifier: Modifier = Modifier) {
                     )
                 }
             }
-            Button(
+            WashiPrimaryButton(
+                text = if (saving) "Salvando…" else "Salvar",
                 onClick = {
                     scope.launch {
                         saving = true
@@ -264,17 +280,11 @@ fun ImagensScreen(modifier: Modifier = Modifier) {
                 },
                 enabled = processed.isNotEmpty() && !previewBusy && !saving && !picking,
                 modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                ),
-            ) {
-                Text(if (saving) "Salvando…" else "Salvar")
-            }
+            )
         }
 
         if (processFailures.isNotEmpty()) {
-            QuietCard {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Falhas", style = MaterialTheme.typography.titleMedium)
                 processFailures.forEach { failure ->
                     Text(
@@ -287,7 +297,7 @@ fun ImagensScreen(modifier: Modifier = Modifier) {
         }
 
         if (outcomes.isNotEmpty()) {
-            QuietCard {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Resultado", style = MaterialTheme.typography.titleMedium)
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     outcomes.forEach { outcome ->

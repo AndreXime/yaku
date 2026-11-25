@@ -1,6 +1,6 @@
 package com.yaku.app.cores
 
-const val DEFAULT_COLOR_HEX = "#0B5C55"
+const val DEFAULT_COLOR_HEX = "#B8422A"
 
 expect fun loadColorHex(): String
 

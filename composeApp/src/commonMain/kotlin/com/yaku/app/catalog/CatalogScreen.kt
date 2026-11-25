@@ -1,18 +1,17 @@
 package com.yaku.app.catalog
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,8 +22,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.yaku.app.data.YakuDatabase
-import com.yaku.app.ui.QuietCard
+import com.yaku.app.theme.YakuLacquer
 import com.yaku.app.ui.VerticalLazyContainer
+import com.yaku.app.ui.WashiHairline
+import com.yaku.app.ui.WashiListRow
+import com.yaku.app.ui.WashiPrimaryButton
+import com.yaku.app.ui.WashiSheetHeader
+import com.yaku.app.ui.WashiTextButton
 
 @Composable
 fun CatalogScreen(
@@ -48,9 +52,15 @@ fun CatalogScreen(
 
     VerticalLazyContainer(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        item {
+            WashiSheetHeader(
+                title = "Catálogo",
+                subtitle = "Livros e filmes",
+            )
+        }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 QuietFilterChip(
@@ -67,9 +77,13 @@ fun CatalogScreen(
                 }
             }
         }
-
+        item { WashiHairline() }
         item {
-            QuietCard {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    text = "Novo item",
+                    style = MaterialTheme.typography.titleMedium,
+                )
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
@@ -95,10 +109,11 @@ fun CatalogScreen(
                         )
                     }
                 }
-                Button(
+                WashiPrimaryButton(
+                    text = "Adicionar",
                     onClick = {
                         val trimmed = title.trim()
-                        if (trimmed.isEmpty()) return@Button
+                        if (trimmed.isEmpty()) return@WashiPrimaryButton
                         repository.add(
                             CatalogItem(
                                 title = trimmed,
@@ -109,45 +124,39 @@ fun CatalogScreen(
                         title = ""
                         refresh()
                     },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                    ),
-                ) {
-                    Text("Adicionar")
-                }
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
+        }
+
+        item {
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "Itens",
+                style = MaterialTheme.typography.titleMedium,
+            )
         }
 
         if (visibleItems.isEmpty()) {
             item {
-                QuietCard {
-                    Text(
-                        text = "Catálogo vazio",
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    Text(
-                        text = "Adicione um livro ou filme para começar.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                Text(
+                    text = "Catálogo vazio",
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                Text(
+                    text = "Adicione um livro ou filme para começar.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         } else {
             items(visibleItems, key = { it.id }) { item ->
-                QuietCard {
-                    Text(
-                        text = item.title,
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    Text(
-                        text = "${item.mediaType.label()} · ${item.status.label()}" +
-                            (item.rating?.let { " · nota $it" } ?: ""),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                val subtitle = "${item.mediaType.label()} · ${item.status.label()}" +
+                    (item.rating?.let { " · nota $it" } ?: "")
+                Column {
+                    WashiListRow(
+                        title = item.title,
+                        subtitle = subtitle,
                     )
                     if (item.status != CatalogStatus.Done) {
                         if (completingId == item.id) {
@@ -158,23 +167,23 @@ fun CatalogScreen(
                                 modifier = Modifier.fillMaxWidth(),
                                 singleLine = true,
                             )
-                            Button(
+                            WashiPrimaryButton(
+                                text = "Confirmar finalização",
                                 onClick = {
                                     val rating = ratingDraft.toIntOrNull()
-                                    if (rating == null || rating !in 1..5) return@Button
+                                    if (rating == null || rating !in 1..5) return@WashiPrimaryButton
                                     repository.markDone(item.id, rating)
                                     completingId = null
                                     ratingDraft = ""
                                     refresh()
                                 },
-                                modifier = Modifier.height(48.dp),
-                            ) {
-                                Text("Confirmar finalização")
-                            }
+                            )
                         } else {
-                            OutlinedButton(onClick = { completingId = item.id }) {
-                                Text("Finalizar")
-                            }
+                            WashiTextButton(
+                                text = "Finalizar",
+                                onClick = { completingId = item.id },
+                                lacquer = false,
+                            )
                         }
                     }
                 }
@@ -194,14 +203,14 @@ private fun QuietFilterChip(
         onClick = onClick,
         label = { Text(label) },
         colors = FilterChipDefaults.filterChipColors(
-            selectedContainerColor = MaterialTheme.colorScheme.primary,
+            selectedContainerColor = YakuLacquer,
             selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
         ),
         border = FilterChipDefaults.filterChipBorder(
             enabled = true,
             selected = selected,
             borderColor = MaterialTheme.colorScheme.outline,
-            selectedBorderColor = MaterialTheme.colorScheme.primary,
+            selectedBorderColor = YakuLacquer,
         ),
     )
 }
