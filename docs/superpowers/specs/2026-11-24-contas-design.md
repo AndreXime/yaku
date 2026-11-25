@@ -1,17 +1,17 @@
-# Everyday — Mini-app Contas
+# Yaku — Mini-app Contas
 
 Data: 2026-11-24  
 Status: aprovado em brainstorming
 
 ## Objetivo
 
-Novo mini-app **Contas** no Everyday: calculadora cotidiana de porcentagem, desconto e investimento (juros compostos), sem histórico e sem banco.
+Novo mini-app **Contas** no Yaku: calculadora cotidiana de porcentagem, desconto e investimento (juros compostos), sem histórico e sem banco.
 
 ## Escopo
 
 **Inclui**
 
-- Um destino no hub: `EverydayScreen.Contas` (título “Contas”)
+- Um destino no hub: `YakuScreen.Contas` (título “Contas”)
 - Três seções na mesma tela: Porcentagem, Desconto, Investimento
 - Math pura em `commonMain` + testes em `commonTest`
 - UI Quiet Paper (chips, `QuietCard`, resultado ao vivo)
@@ -38,7 +38,7 @@ Novo mini-app **Contas** no Everyday: calculadora cotidiana de porcentagem, desc
 
 ## Arquitetura
 
-Pacote `com.everyday.app.contas`:
+Pacote `com.yaku.app.contas`:
 
 ```
 contas/
@@ -48,11 +48,11 @@ contas/
 
 Registro (mesmo padrão dos outros mini-apps):
 
-- `navigation/EverydayScreen.kt` → `data object Contas`
+- `navigation/YakuScreen.kt` → `data object Contas`
 - `hub/HubCard.kt` → card no `hubCards`
 - `theme/Color.kt` → `TileContas`
 - `App.kt` → branch no `when` (sem passar `database`)
-- `commonTest/.../navigation/EverydayScreenTest.kt` → título
+- `commonTest/.../navigation/YakuScreenTest.kt` → título
 - `commonTest/.../contas/ContasMathTest.kt` → fórmulas
 
 ## Cálculos
@@ -104,7 +104,7 @@ Divisão por zero / valores inválidos: mensagem curta no lugar do resultado, se
 ## Testes
 
 - Math: casos felizes + divisão por zero / negativos / n=0
-- Navegação: `EverydayScreen.Contas.title == "Contas"`
+- Navegação: `YakuScreen.Contas.title == "Contas"`
 
 ## Critério de pronto
 

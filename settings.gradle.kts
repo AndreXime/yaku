@@ -1,4 +1,4 @@
-rootProject.name = "Everyday"
+rootProject.name = "Yaku"
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 pluginManagement {

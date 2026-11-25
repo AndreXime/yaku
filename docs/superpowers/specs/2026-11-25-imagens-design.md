@@ -1,4 +1,4 @@
-# Everyday — Mini-app Imagens
+# Yaku — Mini-app Imagens
 
 Data: 2026-11-25  
 Status: aprovado em brainstorming
@@ -11,7 +11,7 @@ Mini-app **Imagens** para redimensionar, ajustar qualidade e converter formato (
 
 **Inclui**
 
-- `EverydayScreen.Imagens` + tile no hub
+- `YakuScreen.Imagens` + tile no hub
 - Tela única Quiet Paper (controles em sequência, sem abas internas)
 - Escolher 1 ou N imagens
 - Qualidade 0–100% (default 100% = Original)
@@ -41,12 +41,12 @@ Mini-app **Imagens** para redimensionar, ajustar qualidade e converter formato (
 | Salvar | 1 → Save As; N → pasta de destino |
 | Qualidade | Aplicada em JPG e WebP; PNG ignora (sempre lossless) |
 | Largura | Só reduz se a imagem for mais larga que o limite; nunca aumenta |
-| Nome no lote | `{stem}_everyday.{ext}` na pasta escolhida |
+| Nome no lote | `{stem}_yaku.{ext}` na pasta escolhida |
 | Conflito de nome | Sufixo numérico `_2`, `_3`, … se já existir |
 
 ## Arquitetura
 
-Pacote `com.everyday.app.imagens`:
+Pacote `com.yaku.app.imagens`:
 
 ```
 imagens/
@@ -62,11 +62,11 @@ Actuals:
 
 Registro (padrão dos outros mini-apps):
 
-- `navigation/EverydayScreen.kt` → `data object Imagens`
+- `navigation/YakuScreen.kt` → `data object Imagens`
 - `hub/HubCard.kt` → card no `hubCards`
 - `theme/Color.kt` → `TileImagens`
 - `App.kt` → branch no `when` (sem database)
-- `EverydayScreenTest` / `ColorTest` atualizados
+- `YakuScreenTest` / `ColorTest` atualizados
 - `commonTest/.../imagens/ImageOptionsTest.kt`
 
 ### Contrato expect

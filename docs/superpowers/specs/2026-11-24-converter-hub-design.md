@@ -1,4 +1,4 @@
-# Everyday — Conversor com hub de categorias
+# Yaku — Conversor com hub de categorias
 
 Data: 2026-11-24  
 Status: aprovado em brainstorming
@@ -11,7 +11,7 @@ Trocar a tela única do Conversor (seções empilhadas) por um **hub interno de 
 
 **Inclui**
 
-- Grade de cards Quiet Paper dentro de `EverydayScreen.Converter`
+- Grade de cards Quiet Paper dentro de `YakuScreen.Converter`
 - Navegação local: lista ↔ detalhe (voltar às categorias no conteúdo; top bar global continua “Conversor” e Voltar global vai ao hub do app)
 - UI De/Para + valor para todas as categorias lineares e temperatura
 - Sistema numérico: Bin / Oct / Dec / Hex
@@ -20,7 +20,7 @@ Trocar a tela única do Conversor (seções empilhadas) por um **hub interno de 
 
 **Fora de escopo**
 
-- Destinos `EverydayScreen` por categoria
+- Destinos `YakuScreen` por categoria
 - Unidades exóticas / científicas além da lista aprovada
 - Dados em base 1000 (usar 1024)
 - Histórico de conversões

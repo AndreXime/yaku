@@ -56,11 +56,11 @@ kotlin {
 }
 
 android {
-    namespace = "com.everyday.app"
+    namespace = "com.yaku.app"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
 
     defaultConfig {
-        applicationId = "com.everyday.app"
+        applicationId = "com.yaku.app"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
@@ -99,7 +99,7 @@ android {
 
 compose.desktop {
     application {
-        mainClass = "com.everyday.app.MainKt"
+        mainClass = "com.yaku.app.MainKt"
         // ProGuard no release quebra Ktor (referências dinâmicas). App simples: sem minify.
         buildTypes.release.proguard {
             isEnabled.set(false)
@@ -109,27 +109,27 @@ compose.desktop {
             targetFormats(TargetFormat.AppImage)
             // SQLDelight JDBC precisa de java.sql no JRE gerado pelo jlink.
             modules("java.sql")
-            packageName = "Everyday"
+            packageName = "Yaku"
             packageVersion = "0.1.0"
-            description = "Everyday: utilitários do dia a dia"
-            copyright = "© 2026 Everyday"
-            vendor = "Everyday"
+            description = "Yaku (役): utilitários do dia a dia"
+            copyright = "© 2026 Yaku"
+            vendor = "Yaku"
             linux {
                 iconFile.set(project.file("icons/icon.png"))
-                packageName = "everyday"
-                debMaintainer = "everyday@local"
+                packageName = "yaku"
+                debMaintainer = "yaku@local"
                 menuGroup = "Office"
                 appCategory = "Utility"
             }
             windows {
                 iconFile.set(project.file("icons/icon.ico"))
-                menuGroup = "Everyday"
+                menuGroup = "Yaku"
                 upgradeUuid = "6F2C1B9A-4E7D-4A51-9C3E-8B1D2F0A7E65"
             }
             macOS {
                 iconFile.set(project.file("icons/icon.icns"))
-                bundleID = "com.everyday.app"
-                dockName = "Everyday"
+                bundleID = "com.yaku.app"
+                dockName = "Yaku"
             }
         }
     }
@@ -137,8 +137,8 @@ compose.desktop {
 
 sqldelight {
     databases {
-        create("EverydayDatabase") {
-            packageName.set("com.everyday.app.data")
+        create("YakuDatabase") {
+            packageName.set("com.yaku.app.data")
         }
     }
 }
@@ -152,7 +152,7 @@ dependencies {
 
 fun injectSlf4jNopIntoReleaseApp(appRoot: File) {
     val appLib = appRoot.resolve("lib/app")
-    val cfg = appLib.resolve("Everyday.cfg")
+    val cfg = appLib.resolve("Yaku.cfg")
     if (!cfg.isFile) return
 
     val nopJar = desktopReleaseSlf4jNop.files.single { it.name.startsWith("slf4j-nop-") && it.extension == "jar" }
@@ -180,7 +180,7 @@ tasks.configureEach {
         releaseRoot.walkTopDown()
             .maxDepth(4)
             .firstOrNull { dir ->
-                dir.isDirectory && dir.name == "Everyday" && dir.resolve("lib/app/Everyday.cfg").isFile
+                dir.isDirectory && dir.name == "Yaku" && dir.resolve("lib/app/Yaku.cfg").isFile
             }
             ?.let(::injectSlf4jNopIntoReleaseApp)
     }

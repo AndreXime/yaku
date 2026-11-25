@@ -1,4 +1,4 @@
-# Everyday
+# Yaku (役)
 
 Hub Kotlin Multiplatform (Compose) para Android e Desktop, com mini apps do dia a dia.
 
@@ -51,7 +51,7 @@ Para testar a pasta intermediária:
 
 ## Release Android (mobile)
 
-Assinatura local: `keystore/everyday-local.jks` + `keystore.properties`. Só para instalar no aparelho.
+Assinatura local: `keystore/yaku-local.jks` + `keystore.properties`. Só para instalar no aparelho.
 
 ```bash
 ./gradlew :composeApp:assembleRelease

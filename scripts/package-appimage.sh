@@ -3,7 +3,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-APP_NAME="Everyday"
+APP_NAME="Yaku"
 VERSION="0.1.0"
 ARCH="$(uname -m)"
 case "$ARCH" in
@@ -77,7 +77,7 @@ cp -f "$ICON_SRC" "$APPDIR/${APP_NAME}.png"
 cat > "$APPDIR/${APP_NAME}.desktop" <<EOF
 [Desktop Entry]
 Name=${APP_NAME}
-Comment=Everyday: utilitários do dia a dia
+Comment=Yaku (役): utilitários do dia a dia
 Exec=AppRun
 Icon=${APP_NAME}
 Type=Application

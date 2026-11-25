@@ -1,0 +1,19 @@
+package com.yaku.app.navigation
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class YakuScreenTest {
+    @Test
+    fun titlesMatchSpec() {
+        assertEquals("Início", YakuScreen.Home.title)
+        assertEquals("Controle de gastos", YakuScreen.Expenses.title)
+        assertEquals("Catálogo", YakuScreen.Catalog.title)
+        assertEquals("Gerador de senhas", YakuScreen.Passwords.title)
+        assertEquals("Conversor", YakuScreen.Converter.title)
+        assertEquals("Contas", YakuScreen.Contas.title)
+        assertEquals("Cores", YakuScreen.Cores.title)
+        assertEquals("Imagens", YakuScreen.Imagens.title)
+        assertEquals("Perfil", YakuScreen.Profile.title)
+    }
+}

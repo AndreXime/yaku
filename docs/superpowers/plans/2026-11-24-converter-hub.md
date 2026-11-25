@@ -46,7 +46,7 @@
 
 - [ ] **Step 2: Implementar UnitConversions + ConverterCategory**
 
-- [ ] **Step 3: `./gradlew :composeApp:desktopTest --tests "com.everyday.app.converter.UnitConversionsTest"` PASS**
+- [ ] **Step 3: `./gradlew :composeApp:desktopTest --tests "com.yaku.app.converter.UnitConversionsTest"` PASS**
 
 - [ ] **Step 4: Commit** `feat(converter): expande unidades e conversões De/Para`
 

@@ -1,4 +1,4 @@
-# Everyday — Mini-app Cores
+# Yaku — Mini-app Cores
 
 Data: 2026-11-24  
 Status: aprovado em brainstorming
@@ -11,7 +11,7 @@ Mini-app **Cores** com hub interno de quatro ferramentas: Seletor, Roda, Cartela
 
 **Inclui**
 
-- `EverydayScreen.Cores` + tile no hub
+- `YakuScreen.Cores` + tile no hub
 - Hub interno (cards → detalhe → “Categorias”)
 - Seletor: Hex/RGB/HSL, preview, harmonia, tints/shades/tones, CSS/SCSS/HTML + copiar
 - Roda: hue + lightness (+ saturação), harmonia, define cor atual
@@ -35,7 +35,7 @@ Mini-app **Cores** com hub interno de quatro ferramentas: Seletor, Roda, Cartela
 
 ## Arquitetura
 
-Pacote `com.everyday.app.cores`:
+Pacote `com.yaku.app.cores`:
 
 - `ColorMath.kt` — conversões e harmonia
 - `ColorPalettes.kt` — Tailwind / Flat / Material + Web Safe gerado
