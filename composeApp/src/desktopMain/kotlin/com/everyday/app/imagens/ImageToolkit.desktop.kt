@@ -15,17 +15,14 @@ import javax.imageio.ImageWriteParam
 import javax.imageio.ImageWriter
 import javax.swing.JFileChooser
 import javax.swing.SwingUtilities
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Image as SkiaImage
 
 actual object ImageToolkit {
-    actual suspend fun pickImages(): List<PickedImage> = withEdt {
+    actual suspend fun pickImages(): List<PickedImage> = onEdt {
         val dialog = FileDialog(null as Frame?, "Escolher imagens", FileDialog.LOAD)
         dialog.isMultipleMode = true
         dialog.setFilenameFilter { _, name ->
@@ -85,7 +82,7 @@ private suspend fun processSingle(
         )
     }
 
-    val destination = withEdt {
+    val destination = onEdt {
         val dialog = FileDialog(null as Frame?, "Salvar imagem", FileDialog.SAVE)
         dialog.file = encoded.fileName
         dialog.isVisible = true
@@ -121,12 +118,12 @@ private suspend fun processBatch(
     quality: Int,
     onProgress: (done: Int, total: Int) -> Unit,
 ): List<ProcessOutcome> {
-    val folder = withEdt {
+    val folder = onEdt {
         val chooser = JFileChooser()
         chooser.dialogTitle = "Escolher pasta de destino"
         chooser.fileSelectionMode = JFileChooser.DIRECTORIES_ONLY
         chooser.isAcceptAllFileFilterUsed = false
-        val result = chooser.showSaveDialog(null)
+        val result = chooser.showOpenDialog(null)
         if (result == JFileChooser.APPROVE_OPTION) chooser.selectedFile else null
     } ?: return listOf(ProcessOutcome.Cancelled)
 
@@ -268,18 +265,14 @@ private fun ensureArgb(source: BufferedImage): BufferedImage {
     return argb
 }
 
-private suspend fun <T> withEdt(block: () -> T): T =
-    suspendCancellableCoroutine { continuation ->
-        val work = Runnable {
-            try {
-                continuation.resume(block())
-            } catch (error: Throwable) {
-                continuation.resumeWithException(error)
-            }
-        }
-        if (SwingUtilities.isEventDispatchThread()) {
-            work.run()
-        } else {
-            SwingUtilities.invokeLater(work)
-        }
+/**
+ * Abre diálogos AWT/Swing fora do dispatcher do Compose.
+ * Chamar FileDialog no Main/EDT do Compose quebra o machinery de coroutines no clique.
+ */
+private suspend fun <T> onEdt(block: () -> T): T = withContext(Dispatchers.IO) {
+    var result: Result<T>? = null
+    SwingUtilities.invokeAndWait {
+        result = runCatching(block)
     }
+    result!!.getOrThrow()
+}
