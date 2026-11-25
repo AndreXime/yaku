@@ -6,6 +6,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -25,9 +27,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.compose.animation.core.tween
 import com.everyday.app.catalog.CatalogScreen
 import com.everyday.app.contas.ContasScreen
 import com.everyday.app.converter.ConverterScreen
@@ -100,28 +102,31 @@ fun App(
                 },
                 label = "screen",
                 modifier = contentModifier,
+                contentAlignment = Alignment.TopStart,
             ) { target ->
-                when (target) {
-                    EverydayScreen.Home -> HomeScreen(
-                        onOpen = { screen = it },
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                    EverydayScreen.Expenses -> ExpensesScreen(
-                        database = database,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                    EverydayScreen.Catalog -> CatalogScreen(
-                        database = database,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                    EverydayScreen.Passwords -> PasswordsScreen(modifier = Modifier.fillMaxSize())
-                    EverydayScreen.Converter -> ConverterScreen(
-                        database = database,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                    EverydayScreen.Contas -> ContasScreen(modifier = Modifier.fillMaxSize())
-                    EverydayScreen.Cores -> CoresScreen(modifier = Modifier.fillMaxSize())
-                    EverydayScreen.Profile -> ProfileScreen(modifier = Modifier.fillMaxSize())
+                Box(modifier = Modifier.fillMaxSize()) {
+                    when (target) {
+                        EverydayScreen.Home -> HomeScreen(
+                            onOpen = { screen = it },
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                        EverydayScreen.Expenses -> ExpensesScreen(
+                            database = database,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                        EverydayScreen.Catalog -> CatalogScreen(
+                            database = database,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                        EverydayScreen.Passwords -> PasswordsScreen(modifier = Modifier.fillMaxSize())
+                        EverydayScreen.Converter -> ConverterScreen(
+                            database = database,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                        EverydayScreen.Contas -> ContasScreen(modifier = Modifier.fillMaxSize())
+                        EverydayScreen.Cores -> CoresScreen(modifier = Modifier.fillMaxSize())
+                        EverydayScreen.Profile -> ProfileScreen(modifier = Modifier.fillMaxSize())
+                    }
                 }
             }
         }

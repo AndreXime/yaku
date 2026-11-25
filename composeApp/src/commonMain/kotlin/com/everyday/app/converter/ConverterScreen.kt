@@ -11,14 +11,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.background
 import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.DropdownMenuItem
@@ -42,9 +39,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.background
 import com.everyday.app.data.EverydayDatabase
 import com.everyday.app.ui.QuietCard
+import com.everyday.app.ui.VerticalLazyContainer
+import com.everyday.app.ui.VerticalLazyGridContainer
+import com.everyday.app.ui.VerticalScrollContainer
 
 private enum class CurrencyRateState {
     Loading,
@@ -88,7 +87,7 @@ private fun ConverterHub(
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val useGrid = maxWidth >= 840.dp
         if (useGrid) {
-            LazyVerticalGrid(
+            VerticalLazyGridContainer(
                 columns = GridCells.Fixed(2),
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(20.dp),
@@ -100,7 +99,7 @@ private fun ConverterHub(
                 }
             }
         } else {
-            LazyColumn(
+            VerticalLazyContainer(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(20.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -157,11 +156,9 @@ private fun ConverterDetail(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(20.dp),
+    VerticalScrollContainer(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         TextButton(onClick = onBack) {

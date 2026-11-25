@@ -2,12 +2,12 @@ package com.everyday.app.passwords
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -27,6 +27,7 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import com.everyday.app.ui.QuietCard
+import com.everyday.app.ui.VerticalScrollContainer
 
 @Composable
 fun PasswordsScreen(modifier: Modifier = Modifier) {
@@ -37,10 +38,9 @@ fun PasswordsScreen(modifier: Modifier = Modifier) {
     var password by remember { mutableStateOf("") }
     val clipboard = LocalClipboardManager.current
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(20.dp),
+    VerticalScrollContainer(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         QuietCard {

@@ -2,12 +2,11 @@ package com.everyday.app.expenses
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -25,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.everyday.app.data.EverydayDatabase
 import com.everyday.app.ui.QuietCard
+import com.everyday.app.ui.VerticalLazyContainer
 import kotlin.math.round
 
 @Composable
@@ -45,130 +45,140 @@ fun ExpensesScreen(
 
     val balance = calculateBalance(entries)
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(20.dp),
+    VerticalLazyContainer(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        QuietCard {
-            Text(
-                text = "Saldo atual",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                text = "R$ ${balance.formatMoney()}",
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.primary,
-            )
-        }
-
-        OutlinedTextField(
-            value = amountInput,
-            onValueChange = { amountInput = it },
-            label = { Text("Valor") },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-        )
-        OutlinedTextField(
-            value = dateInput,
-            onValueChange = { dateInput = it },
-            label = { Text("Data (AAAA-MM-DD)") },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-        )
-        OutlinedTextField(
-            value = categoryInput,
-            onValueChange = { categoryInput = it },
-            label = { Text("Categoria") },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            QuietFilterChip(
-                selected = entryType == EntryType.Income,
-                onClick = { entryType = EntryType.Income },
-                label = "Entrada",
-            )
-            QuietFilterChip(
-                selected = entryType == EntryType.Expense,
-                onClick = { entryType = EntryType.Expense },
-                label = "Saída",
-            )
-        }
-        Button(
-            onClick = {
-                val amount = amountInput.toDoubleOrNull()
-                val category = categoryInput.trim()
-                val date = dateInput.trim()
-                if (amount == null || amount <= 0.0 || category.isEmpty() || date.isEmpty()) {
-                    return@Button
-                }
-                repository.add(
-                    ExpenseEntry(
-                        amount = amount,
-                        dateIso = date,
-                        category = category,
-                        type = entryType,
-                    ),
-                )
-                amountInput = ""
-                categoryInput = ""
-                refresh()
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(48.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-            ),
-        ) {
-            Text("Salvar lançamento")
-        }
-
-        if (entries.isEmpty()) {
+        item {
             QuietCard {
                 Text(
-                    text = "Nenhum lançamento",
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                Text(
-                    text = "Registre uma entrada ou saída para ver o saldo evoluir.",
+                    text = "Saldo atual",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                Text(
+                    text = "R$ ${balance.formatMoney()}",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+        }
+        item {
+            OutlinedTextField(
+                value = amountInput,
+                onValueChange = { amountInput = it },
+                label = { Text("Valor") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+            )
+        }
+        item {
+            OutlinedTextField(
+                value = dateInput,
+                onValueChange = { dateInput = it },
+                label = { Text("Data (AAAA-MM-DD)") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+            )
+        }
+        item {
+            OutlinedTextField(
+                value = categoryInput,
+                onValueChange = { categoryInput = it },
+                label = { Text("Categoria") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+            )
+        }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                QuietFilterChip(
+                    selected = entryType == EntryType.Income,
+                    onClick = { entryType = EntryType.Income },
+                    label = "Entrada",
+                )
+                QuietFilterChip(
+                    selected = entryType == EntryType.Expense,
+                    onClick = { entryType = EntryType.Expense },
+                    label = "Saída",
+                )
+            }
+        }
+        item {
+            Button(
+                onClick = {
+                    val amount = amountInput.toDoubleOrNull()
+                    val category = categoryInput.trim()
+                    val date = dateInput.trim()
+                    if (amount == null || amount <= 0.0 || category.isEmpty() || date.isEmpty()) {
+                        return@Button
+                    }
+                    repository.add(
+                        ExpenseEntry(
+                            amount = amount,
+                            dateIso = date,
+                            category = category,
+                            type = entryType,
+                        ),
+                    )
+                    amountInput = ""
+                    categoryInput = ""
+                    refresh()
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                ),
+            ) {
+                Text("Salvar lançamento")
+            }
+        }
+
+        if (entries.isEmpty()) {
+            item {
+                QuietCard {
+                    Text(
+                        text = "Nenhum lançamento",
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Text(
+                        text = "Registre uma entrada ou saída para ver o saldo evoluir.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         } else {
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(entries, key = { it.id }) { entry ->
-                    QuietCard {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = entry.category,
-                                    style = MaterialTheme.typography.titleMedium,
-                                )
-                                Text(
-                                    text = "${entry.dateIso} · ${entry.type.label()}",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
+            items(entries, key = { it.id }) { entry ->
+                QuietCard {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "${if (entry.type == EntryType.Income) "+" else "-"}R$ ${entry.amount.formatMoney()}",
+                                text = entry.category,
                                 style = MaterialTheme.typography.titleMedium,
-                                color = if (entry.type == EntryType.Income) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.error
-                                },
+                            )
+                            Text(
+                                text = "${entry.dateIso} · ${entry.type.label()}",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
+                        Text(
+                            text = "${if (entry.type == EntryType.Income) "+" else "-"}R$ ${entry.amount.formatMoney()}",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = if (entry.type == EntryType.Income) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.error
+                            },
+                        )
                     }
                 }
             }

@@ -17,10 +17,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -42,6 +40,8 @@ import androidx.compose.ui.unit.dp
 import com.everyday.app.navigation.EverydayScreen
 import com.everyday.app.ui.EverydayMotion
 import com.everyday.app.ui.QuietCard
+import com.everyday.app.ui.VerticalLazyContainer
+import com.everyday.app.ui.VerticalLazyGridContainer
 import kotlinx.coroutines.delay
 
 @Composable
@@ -52,7 +52,7 @@ fun HomeScreen(
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val useGrid = maxWidth >= 840.dp
         if (useGrid) {
-            LazyVerticalGrid(
+            VerticalLazyGridContainer(
                 columns = GridCells.Fixed(2),
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(20.dp),
@@ -71,7 +71,7 @@ fun HomeScreen(
                 }
             }
         } else {
-            LazyColumn(
+            VerticalLazyContainer(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(20.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
