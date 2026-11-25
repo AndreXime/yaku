@@ -67,6 +67,30 @@ android {
         versionName = "0.1.0"
     }
 
+    val keystorePropsFile = rootProject.file("keystore.properties")
+    if (keystorePropsFile.exists()) {
+        val keystoreProps = keystorePropsFile.readLines()
+            .map { it.trim() }
+            .filter { it.isNotEmpty() && !it.startsWith("#") && "=" in it }
+            .associate { line ->
+                val (key, value) = line.split("=", limit = 2)
+                key.trim() to value.trim()
+            }
+        signingConfigs {
+            create("release") {
+                storeFile = rootProject.file(keystoreProps.getValue("storeFile"))
+                storePassword = keystoreProps.getValue("storePassword")
+                keyAlias = keystoreProps.getValue("keyAlias")
+                keyPassword = keystoreProps.getValue("keyPassword")
+            }
+        }
+        buildTypes {
+            getByName("release") {
+                signingConfig = signingConfigs.getByName("release")
+            }
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -76,8 +100,15 @@ android {
 compose.desktop {
     application {
         mainClass = "com.everyday.app.MainKt"
+        // ProGuard no release quebra Ktor (referências dinâmicas). App simples: sem minify.
+        buildTypes.release.proguard {
+            isEnabled.set(false)
+        }
         nativeDistributions {
-            targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
+            // Só a pasta da app com binário + JRE (sem instalador Deb/Msi/Exe/Dmg).
+            targetFormats(TargetFormat.AppImage)
+            // SQLDelight JDBC precisa de java.sql no JRE gerado pelo jlink.
+            modules("java.sql")
             packageName = "Everyday"
             packageVersion = "0.1.0"
             description = "Everyday: utilitários do dia a dia"
@@ -109,5 +140,48 @@ sqldelight {
         create("EverydayDatabase") {
             packageName.set("com.everyday.app.data")
         }
+    }
+}
+
+// SLF4J provider só no pacote release (some com o aviso no AppImage/distributable; debug `run` fica intacto).
+val desktopReleaseSlf4jNop by configurations.creating
+
+dependencies {
+    desktopReleaseSlf4jNop(libs.slf4j.nop)
+}
+
+fun injectSlf4jNopIntoReleaseApp(appRoot: File) {
+    val appLib = appRoot.resolve("lib/app")
+    val cfg = appLib.resolve("Everyday.cfg")
+    if (!cfg.isFile) return
+
+    val nopJar = desktopReleaseSlf4jNop.files.single { it.name.startsWith("slf4j-nop-") && it.extension == "jar" }
+    nopJar.copyTo(appLib.resolve(nopJar.name), overwrite = true)
+
+    val classpathLine = "app.classpath=\$APPDIR/${nopJar.name}"
+    var cfgText = cfg.readText()
+    // Remove inserção antiga fora de [Application] (ex.: depois de [JavaOptions]).
+    cfgText = cfgText.lineSequence().filterNot { it.trim() == classpathLine }.joinToString("\n")
+    if (!cfgText.contains(nopJar.name)) {
+        val marker = "\n[JavaOptions]"
+        cfgText = if (cfgText.contains(marker)) {
+            cfgText.replace(marker, "\n$classpathLine\n$marker")
+        } else {
+            cfgText.trimEnd() + "\n$classpathLine\n"
+        }
+    }
+    cfg.writeText(cfgText)
+}
+
+tasks.configureEach {
+    if (name != "createReleaseDistributable" && name != "packageReleaseAppImage") return@configureEach
+    doLast {
+        val releaseRoot = layout.buildDirectory.get().asFile.resolve("compose/binaries/main-release")
+        releaseRoot.walkTopDown()
+            .maxDepth(4)
+            .firstOrNull { dir ->
+                dir.isDirectory && dir.name == "Everyday" && dir.resolve("lib/app/Everyday.cfg").isFile
+            }
+            ?.let(::injectSlf4jNopIntoReleaseApp)
     }
 }

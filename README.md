@@ -7,27 +7,53 @@ Hub Kotlin Multiplatform (Compose) para Android e Desktop, com mini apps do dia 
 - **Controle de gastos** — entradas, saídas, categorias e saldo persistido
 - **Catálogo** — livros e filmes (quero / em andamento / concluído + nota)
 - **Gerador de senhas** — tamanho e charset configuráveis, com cópia
-- **Conversor** — Celsius/Fahrenheit, km/milhas e moedas (Frankfurter)
-- **Perfil** — placeholder com versão do app
+- **Conversor** — unidades, moedas e bases numéricas
+- **Contas** — porcentagem, desconto e juros
+- **Cores** — seletor, roda, cartelas e nomes HTML
+- **Imagens** — comprimir, redimensionar e converter (PNG / JPG / WebP)
+- **Perfil** — sobre o app
 
-## Rodar
+## Rodar em modo debug
 
-Desktop (precisa de JDK completo, não headless):
+Precisa de **JDK 17+** no PATH. No Debian/Ubuntu:
 
 ```bash
-sudo apt install openjdk-21-jdk   # se ainda estiver só com openjdk-*-headless
+sudo apt install openjdk-21-jdk
+```
+
+Desktop:
+
+```bash
 ./gradlew :composeApp:run
 ```
 
-Android (APK debug):
+Android:
 
 ```bash
 ./gradlew :composeApp:assembleDebug
 ```
 
-Câmbio exige internet. Dados de gastos e catálogo ficam no SQLite local.
+## Release Desktop
 
-## Docs
+No **Linux**, a distribuição oficial é **AppImage** gerado localmente:
 
-- Spec: `docs/superpowers/specs/2026-11-24-everyday-mini-apps-design.md`
-- Visual Quiet Paper: `docs/superpowers/specs/2026-11-24-everyday-quiet-paper-redesign.md`
+```bash
+./scripts/package-appimage.sh
+```
+
+No **Windows**, o build roda no CI com runner Windows.
+
+Para testar a pasta intermediária:
+
+```bash
+./gradlew :composeApp:runReleaseDistributable
+```
+
+## Release Android (mobile)
+
+Assinatura local: `keystore/everyday-local.jks` + `keystore.properties`. Só para instalar no aparelho.
+
+```bash
+./gradlew :composeApp:assembleRelease
+adb install -r composeApp/build/outputs/apk/release/*.apk
+```
