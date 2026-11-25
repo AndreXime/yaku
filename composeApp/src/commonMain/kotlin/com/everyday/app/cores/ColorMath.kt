@@ -1,5 +1,6 @@
 package com.everyday.app.cores
 
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.round
@@ -28,11 +29,25 @@ data class HslColor(
     }
 }
 
+data class HsvColor(
+    val h: Float,
+    val s: Float,
+    val v: Float,
+) {
+    init {
+        require(h in 0f..360f && s in 0f..1f && v in 0f..1f) {
+            "HSV out of range: $h,$s,$v"
+        }
+    }
+}
+
 enum class ColorHarmony {
     Complementary,
     Analogous,
+    SplitComplementary,
     Triad,
     Tetradic,
+    Square,
 }
 
 fun parseHex(raw: String): RgbColor? {
@@ -96,13 +111,58 @@ fun hslToRgb(hsl: HslColor): RgbColor {
     )
 }
 
+fun rgbToHsv(rgb: RgbColor): HsvColor {
+    val r = rgb.r / 255f
+    val g = rgb.g / 255f
+    val b = rgb.b / 255f
+    val maxC = max(r, max(g, b))
+    val minC = min(r, min(g, b))
+    val delta = maxC - minC
+    val h = when {
+        delta == 0f -> 0f
+        maxC == r -> 60f * (((g - b) / delta + 6f) % 6f)
+        maxC == g -> 60f * (((b - r) / delta) + 2f)
+        else -> 60f * (((r - g) / delta) + 4f)
+    }
+    val s = if (maxC == 0f) 0f else delta / maxC
+    return HsvColor(
+        h = h.normalizeHue(),
+        s = s.coerceIn(0f, 1f),
+        v = maxC.coerceIn(0f, 1f),
+    )
+}
+
+fun hsvToRgb(hsv: HsvColor): RgbColor {
+    val h = hsv.h.normalizeHue()
+    val s = hsv.s.coerceIn(0f, 1f)
+    val v = hsv.v.coerceIn(0f, 1f)
+    val c = v * s
+    val x = c * (1f - abs(((h / 60f) % 2f) - 1f))
+    val m = v - c
+    val (r1, g1, b1) = when {
+        h < 60f -> Triple(c, x, 0f)
+        h < 120f -> Triple(x, c, 0f)
+        h < 180f -> Triple(0f, c, x)
+        h < 240f -> Triple(0f, x, c)
+        h < 300f -> Triple(x, 0f, c)
+        else -> Triple(c, 0f, x)
+    }
+    return RgbColor(
+        r = round((r1 + m) * 255f).toInt().coerceIn(0, 255),
+        g = round((g1 + m) * 255f).toInt().coerceIn(0, 255),
+        b = round((b1 + m) * 255f).toInt().coerceIn(0, 255),
+    )
+}
+
 fun harmonyColors(base: HslColor, harmony: ColorHarmony): List<HslColor> {
     val h = base.h.normalizeHue()
     val offsets = when (harmony) {
         ColorHarmony.Complementary -> listOf(0f, 180f)
         ColorHarmony.Analogous -> listOf(-30f, 0f, 30f)
+        ColorHarmony.SplitComplementary -> listOf(0f, 150f, 210f)
         ColorHarmony.Triad -> listOf(0f, 120f, 240f)
         ColorHarmony.Tetradic -> listOf(0f, 90f, 180f, 270f)
+        ColorHarmony.Square -> listOf(0f, 90f, 180f, 270f)
     }
     return offsets.map { offset ->
         base.copy(h = (h + offset).normalizeHue())

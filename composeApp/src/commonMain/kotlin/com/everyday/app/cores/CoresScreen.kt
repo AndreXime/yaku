@@ -18,14 +18,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.FilterChip
@@ -33,23 +29,23 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import com.everyday.app.ui.QuietCard
+import com.everyday.app.ui.VerticalLazyContainer
+import com.everyday.app.ui.VerticalLazyGridContainer
+import com.everyday.app.ui.VerticalScrollContainer
 import kotlin.math.roundToInt
 
 @Composable
@@ -83,7 +79,7 @@ private fun CoresHub(
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val useGrid = maxWidth >= 840.dp
         if (useGrid) {
-            LazyVerticalGrid(
+            VerticalLazyGridContainer(
                 columns = GridCells.Fixed(2),
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(20.dp),
@@ -95,7 +91,7 @@ private fun CoresHub(
                 }
             }
         } else {
-            LazyColumn(
+            VerticalLazyContainer(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(20.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -150,36 +146,55 @@ private fun CoresDetail(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        TextButton(onClick = onBack) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
-            Text("Categorias")
+    when (category) {
+        CoresCategory.Picker, CoresCategory.Wheel -> {
+            VerticalScrollContainer(
+                modifier = modifier.fillMaxSize(),
+                contentPadding = PaddingValues(20.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                TextButton(onClick = onBack) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+                    Text("Categorias")
+                }
+                Text(text = category.title, style = MaterialTheme.typography.headlineSmall)
+                if (category == CoresCategory.Picker) {
+                    PickerSection(
+                        currentHex = currentHex,
+                        onColorChange = onColorChange,
+                    )
+                } else {
+                    WheelSection(
+                        currentHex = currentHex,
+                        onColorChange = onColorChange,
+                    )
+                }
+            }
         }
-        Text(text = category.title, style = MaterialTheme.typography.headlineSmall)
-        when (category) {
-            CoresCategory.Picker -> PickerSection(
-                currentHex = currentHex,
-                onColorChange = onColorChange,
-                modifier = Modifier.weight(1f),
-            )
-            CoresCategory.Wheel -> WheelSection(
-                currentHex = currentHex,
-                onColorChange = onColorChange,
-                modifier = Modifier.weight(1f),
-            )
-            CoresCategory.Chart -> ChartSection(
-                onColorChange = onColorChange,
-                modifier = Modifier.weight(1f),
-            )
-            CoresCategory.Names -> NamesSection(
-                onColorChange = onColorChange,
-                modifier = Modifier.weight(1f),
-            )
+        CoresCategory.Chart, CoresCategory.Names -> {
+            Column(
+                modifier = modifier
+                    .fillMaxSize()
+                    .padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                TextButton(onClick = onBack) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+                    Text("Categorias")
+                }
+                Text(text = category.title, style = MaterialTheme.typography.headlineSmall)
+                if (category == CoresCategory.Chart) {
+                    ChartSection(
+                        onColorChange = onColorChange,
+                        modifier = Modifier.weight(1f),
+                    )
+                } else {
+                    NamesSection(
+                        onColorChange = onColorChange,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
         }
     }
 }
@@ -189,70 +204,33 @@ private fun CoresDetail(
 private fun PickerSection(
     currentHex: String,
     onColorChange: (String) -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     val clipboard = LocalClipboardManager.current
     val rgb = parseHex(currentHex) ?: parseHex(DEFAULT_COLOR_HEX)!!
     val hsl = rgbToHsl(rgb)
-    var hexInput by remember(currentHex) { mutableStateOf(currentHex) }
-    var rInput by remember(currentHex) { mutableStateOf(rgb.r.toString()) }
-    var gInput by remember(currentHex) { mutableStateOf(rgb.g.toString()) }
-    var bInput by remember(currentHex) { mutableStateOf(rgb.b.toString()) }
-    var hInput by remember(currentHex) { mutableStateOf(hsl.h.roundToInt().toString()) }
-    var sInput by remember(currentHex) { mutableStateOf((hsl.s * 100f).roundToInt().toString()) }
-    var lInput by remember(currentHex) { mutableStateOf((hsl.l * 100f).roundToInt().toString()) }
-    var harmony by remember { mutableStateOf(ColorHarmony.Complementary) }
+    var harmony by remember { mutableStateOf(ColorHarmony.Analogous) }
 
     Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         QuietCard {
-            ColorPreview(hex = currentHex)
-            OutlinedTextField(
-                value = hexInput,
-                onValueChange = { value ->
-                    hexInput = value
-                    parseHex(value)?.let { onColorChange(rgbToHex(it)) }
-                },
-                label = { Text("Hex") },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
+            NativeColorPicker(
+                hex = currentHex,
+                onHexChange = onColorChange,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                RgbField("R", rInput, Modifier.weight(1f)) {
-                    rInput = it
-                    applyRgbInputs(it, gInput, bInput, onColorChange)
-                }
-                RgbField("G", gInput, Modifier.weight(1f)) {
-                    gInput = it
-                    applyRgbInputs(rInput, it, bInput, onColorChange)
-                }
-                RgbField("B", bInput, Modifier.weight(1f)) {
-                    bInput = it
-                    applyRgbInputs(rInput, gInput, it, onColorChange)
-                }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                RgbField("H", hInput, Modifier.weight(1f)) {
-                    hInput = it
-                    applyHslInputs(it, sInput, lInput, onColorChange)
-                }
-                RgbField("S%", sInput, Modifier.weight(1f)) {
-                    sInput = it
-                    applyHslInputs(hInput, it, lInput, onColorChange)
-                }
-                RgbField("L%", lInput, Modifier.weight(1f)) {
-                    lInput = it
-                    applyHslInputs(hInput, sInput, it, onColorChange)
-                }
-            }
         }
 
         QuietCard {
-            Text("Harmonia", style = MaterialTheme.typography.titleMedium)
+            ColorPreview(hex = currentHex)
+            Text(
+                text = "RGB ${rgb.r}, ${rgb.g}, ${rgb.b} · HSL ${hsl.h.roundToInt()}, ${(hsl.s * 100f).roundToInt()}, ${(hsl.l * 100f).roundToInt()}",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        QuietCard {
+            Text("Harmonias", style = MaterialTheme.typography.titleMedium)
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -301,67 +279,12 @@ private fun PickerSection(
 private fun WheelSection(
     currentHex: String,
     onColorChange: (String) -> Unit,
-    modifier: Modifier = Modifier,
 ) {
-    val rgb = parseHex(currentHex) ?: parseHex(DEFAULT_COLOR_HEX)!!
-    val hsl = rgbToHsl(rgb)
-    var hue by remember(currentHex) { mutableFloatStateOf(hsl.h) }
-    var sat by remember(currentHex) { mutableFloatStateOf(hsl.s) }
-    var light by remember(currentHex) { mutableFloatStateOf(hsl.l) }
-
-    fun publish(h: Float, s: Float, l: Float) {
-        val next = HslColor(
-            h = h.coerceIn(0f, 360f),
-            s = s.coerceIn(0f, 1f),
-            l = l.coerceIn(0f, 1f),
+    QuietCard {
+        ColorWheelPanel(
+            hex = currentHex,
+            onHexChange = onColorChange,
         )
-        onColorChange(rgbToHex(hslToRgb(next)))
-    }
-
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        QuietCard {
-            ColorPreview(hex = currentHex)
-            Text("Matiz ${hue.roundToInt()}°")
-            Slider(
-                value = hue,
-                onValueChange = {
-                    hue = it
-                    publish(it, sat, light)
-                },
-                valueRange = 0f..360f,
-            )
-            Text("Saturação ${(sat * 100f).roundToInt()}%")
-            Slider(
-                value = sat,
-                onValueChange = {
-                    sat = it
-                    publish(hue, it, light)
-                },
-                valueRange = 0f..1f,
-            )
-            Text("Luminosidade ${(light * 100f).roundToInt()}%")
-            Slider(
-                value = light,
-                onValueChange = {
-                    light = it
-                    publish(hue, sat, it)
-                },
-                valueRange = 0f..1f,
-            )
-            Text("Harmonia análoga", style = MaterialTheme.typography.titleMedium)
-            SwatchRow(
-                colors = harmonyColors(
-                    HslColor(hue.coerceIn(0f, 360f), sat.coerceIn(0f, 1f), light.coerceIn(0f, 1f)),
-                    ColorHarmony.Analogous,
-                ).map { rgbToHex(hslToRgb(it)) },
-                onSelect = onColorChange,
-            )
-        }
     }
 }
 
@@ -391,7 +314,7 @@ private fun ChartSection(
                 )
             }
         }
-        LazyVerticalGrid(
+        VerticalLazyGridContainer(
             columns = GridCells.Adaptive(minSize = 88.dp),
             modifier = Modifier
                 .fillMaxWidth()
@@ -433,7 +356,7 @@ private fun NamesSection(
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
         )
-        LazyColumn(
+        VerticalLazyContainer(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier
                 .fillMaxWidth()
@@ -482,7 +405,7 @@ private fun ColorPreview(hex: String) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(96.dp)
+            .height(56.dp)
             .clip(RoundedCornerShape(12.dp))
             .background(hex.toComposeColor())
             .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)),
@@ -548,66 +471,11 @@ private fun SwatchTile(
     }
 }
 
-@Composable
-private fun RgbField(
-    label: String,
-    value: String,
-    modifier: Modifier = Modifier,
-    onChange: (String) -> Unit,
-) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onChange,
-        label = { Text(label) },
-        modifier = modifier,
-        singleLine = true,
-    )
-}
-
-private fun applyRgbInputs(
-    rText: String,
-    gText: String,
-    bText: String,
-    onColorChange: (String) -> Unit,
-) {
-    val r = rText.toIntOrNull() ?: return
-    val g = gText.toIntOrNull() ?: return
-    val b = bText.toIntOrNull() ?: return
-    if (r !in 0..255 || g !in 0..255 || b !in 0..255) return
-    onColorChange(rgbToHex(RgbColor(r, g, b)))
-}
-
-private fun applyHslInputs(
-    hText: String,
-    sText: String,
-    lText: String,
-    onColorChange: (String) -> Unit,
-) {
-    val h = hText.toFloatOrNull() ?: return
-    val s = sText.toFloatOrNull() ?: return
-    val l = lText.toFloatOrNull() ?: return
-    if (h !in 0f..360f || s !in 0f..100f || l !in 0f..100f) return
-    onColorChange(
-        rgbToHex(
-            hslToRgb(
-                HslColor(
-                    h = h,
-                    s = (s / 100f).coerceIn(0f, 1f),
-                    l = (l / 100f).coerceIn(0f, 1f),
-                ),
-            ),
-        ),
-    )
-}
-
 private fun ColorHarmony.label(): String = when (this) {
     ColorHarmony.Complementary -> "Complementar"
     ColorHarmony.Analogous -> "Análoga"
+    ColorHarmony.SplitComplementary -> "Split"
     ColorHarmony.Triad -> "Tríade"
     ColorHarmony.Tetradic -> "Tetrádica"
-}
-
-private fun String.toComposeColor(): Color {
-    val rgb = parseHex(this) ?: return Color.Gray
-    return Color(red = rgb.r, green = rgb.g, blue = rgb.b)
+    ColorHarmony.Square -> "Quadrada"
 }

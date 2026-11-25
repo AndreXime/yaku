@@ -55,4 +55,13 @@ class ColorMathTest {
         assertTrue(block.contains("\$color"))
         assertNotNull(block)
     }
+
+    @Test
+    fun hsvRoundTripApprox() {
+        val original = RgbColor(245, 73, 39)
+        val back = hsvToRgb(rgbToHsv(original))
+        assertTrue(abs(original.r - back.r) <= 1)
+        assertTrue(abs(original.g - back.g) <= 1)
+        assertTrue(abs(original.b - back.b) <= 1)
+    }
 }
