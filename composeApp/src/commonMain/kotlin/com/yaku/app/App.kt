@@ -13,15 +13,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,9 +41,9 @@ import com.yaku.app.navigation.YakuScreen
 import com.yaku.app.passwords.PasswordsScreen
 import com.yaku.app.profile.ProfileScreen
 import com.yaku.app.theme.YakuTheme
+import com.yaku.app.ui.WashiHairline
 import com.yaku.app.ui.YakuMotion
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun App(
     database: YakuDatabase,
@@ -66,34 +65,31 @@ fun App(
                 if (titleBar != null) {
                     titleBar(screen.title, showBack, onBack)
                 } else {
-                    Column {
-                        TopAppBar(
-                            title = {
-                                Text(
-                                    text = screen.title,
-                                    style = MaterialTheme.typography.titleLarge,
-                                )
-                            },
-                            navigationIcon = {
-                                if (showBack) {
-                                    IconButton(onClick = onBack) {
-                                        Icon(
-                                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                            contentDescription = "Voltar",
-                                        )
-                                    }
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 52.dp)
+                                .padding(horizontal = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            if (showBack) {
+                                IconButton(onClick = onBack) {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                        contentDescription = "Voltar",
+                                        tint = MaterialTheme.colorScheme.onBackground,
+                                    )
                                 }
-                            },
-                            colors = TopAppBarDefaults.topAppBarColors(
-                                containerColor = MaterialTheme.colorScheme.surface,
-                                titleContentColor = MaterialTheme.colorScheme.onSurface,
-                                navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
-                            ),
-                        )
-                        HorizontalDivider(
-                            thickness = 1.dp,
-                            color = MaterialTheme.colorScheme.outline,
-                        )
+                            }
+                            Text(
+                                text = screen.title,
+                                style = MaterialTheme.typography.titleLarge,
+                                color = MaterialTheme.colorScheme.onBackground,
+                                modifier = Modifier.padding(start = if (showBack) 0.dp else 12.dp),
+                            )
+                        }
+                        WashiHairline()
                     }
                 }
             },

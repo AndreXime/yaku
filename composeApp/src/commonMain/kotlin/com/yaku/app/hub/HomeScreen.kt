@@ -4,27 +4,19 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,13 +25,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.yaku.app.navigation.YakuScreen
+import com.yaku.app.theme.YakuInk
+import com.yaku.app.theme.YakuLacquer
+import com.yaku.app.ui.WashiIndexRow
 import com.yaku.app.ui.YakuMotion
-import com.yaku.app.ui.QuietCard
 import com.yaku.app.ui.VerticalLazyContainer
 import com.yaku.app.ui.VerticalLazyGridContainer
 import kotlinx.coroutines.delay
@@ -55,17 +47,18 @@ fun HomeScreen(
             VerticalLazyGridContainer(
                 columns = GridCells.Fixed(2),
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(20.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                contentPadding = PaddingValues(horizontal = 28.dp, vertical = 24.dp),
+                horizontalArrangement = Arrangement.spacedBy(40.dp),
+                verticalArrangement = Arrangement.spacedBy(0.dp),
             ) {
                 item(span = { GridItemSpan(2) }) {
                     HubHeader()
                 }
                 itemsIndexed(hubCards) { index, card ->
-                    HubCardItem(
+                    HubIndexItem(
                         card = card,
                         index = index,
+                        staggered = index % 2 == 1,
                         onOpen = onOpen,
                     )
                 }
@@ -73,14 +66,15 @@ fun HomeScreen(
         } else {
             VerticalLazyContainer(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                contentPadding = PaddingValues(horizontal = 24.dp, vertical = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(0.dp),
             ) {
                 item { HubHeader() }
                 itemsIndexed(hubCards) { index, card ->
-                    HubCardItem(
+                    HubIndexItem(
                         card = card,
                         index = index,
+                        staggered = false,
                         onOpen = onOpen,
                     )
                 }
@@ -91,26 +85,30 @@ fun HomeScreen(
 
 @Composable
 private fun HubHeader() {
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 28.dp),
+    ) {
+        Text(
+            text = "役",
+            style = MaterialTheme.typography.displayLarge,
+            color = YakuLacquer,
+        )
+        Spacer(modifier = Modifier.height(8.dp))
         Text(
             text = "Yaku",
             style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.onBackground,
+            color = YakuInk,
         )
-        Spacer(modifier = Modifier.height(4.dp))
-        Text(
-            text = "Seus mini apps",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(modifier = Modifier.height(8.dp))
     }
 }
 
 @Composable
-private fun HubCardItem(
+private fun HubIndexItem(
     card: HubCard,
     index: Int,
+    staggered: Boolean,
     onOpen: (YakuScreen) -> Unit,
 ) {
     var visible by remember { mutableStateOf(false) }
@@ -122,44 +120,13 @@ private fun HubCardItem(
         visible = visible,
         enter = fadeIn(animationSpec = tween(YakuMotion.ListItemMillis)) +
             slideInVertically(animationSpec = tween(YakuMotion.ListItemMillis)) { it / 4 },
+        modifier = if (staggered) Modifier.padding(top = 24.dp) else Modifier,
     ) {
-        QuietCard(onClick = { onOpen(card.destination) }) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(44.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(card.tileColor),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = card.icon,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onPrimary,
-                    )
-                }
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = card.title,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Text(
-                        text = card.description,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
+        WashiIndexRow(
+            title = card.title,
+            subtitle = card.description,
+            icon = card.icon,
+            onClick = { onOpen(card.destination) },
+        )
     }
 }

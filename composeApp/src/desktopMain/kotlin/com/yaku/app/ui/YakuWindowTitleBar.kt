@@ -15,7 +15,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CropSquare
 import androidx.compose.material.icons.filled.FilterNone
 import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -27,6 +26,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowScope
 import androidx.compose.ui.window.WindowState
+import com.yaku.app.theme.YakuInk
+import com.yaku.app.theme.YakuSumi
 
 @Composable
 fun WindowScope.YakuWindowTitleBar(
@@ -42,7 +43,7 @@ fun WindowScope.YakuWindowTitleBar(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp)
-                    .background(MaterialTheme.colorScheme.surface)
+                    .background(MaterialTheme.colorScheme.background)
                     .padding(horizontal = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -51,7 +52,7 @@ fun WindowScope.YakuWindowTitleBar(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Voltar",
-                            tint = MaterialTheme.colorScheme.onSurface,
+                            tint = YakuInk,
                         )
                     }
                 }
@@ -59,14 +60,14 @@ fun WindowScope.YakuWindowTitleBar(
                 Text(
                     text = "Yaku",
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = YakuInk,
                     modifier = Modifier.padding(start = if (showBack) 4.dp else 12.dp),
                 )
                 if (screenTitle.isNotBlank() && screenTitle != "Início") {
                     Text(
                         text = "· $screenTitle",
                         style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = YakuSumi,
                         modifier = Modifier.padding(start = 6.dp),
                     )
                 }
@@ -81,7 +82,7 @@ fun WindowScope.YakuWindowTitleBar(
                         Icon(
                             imageVector = Icons.Filled.Remove,
                             contentDescription = "Minimizar",
-                            tint = MaterialTheme.colorScheme.onSurface,
+                            tint = YakuSumi,
                         )
                     }
                     IconButton(
@@ -105,22 +106,19 @@ fun WindowScope.YakuWindowTitleBar(
                             } else {
                                 "Maximizar"
                             },
-                            tint = MaterialTheme.colorScheme.onSurface,
+                            tint = YakuSumi,
                         )
                     }
                     IconButton(onClick = onClose) {
                         Icon(
                             imageVector = Icons.Filled.Close,
                             contentDescription = "Fechar",
-                            tint = MaterialTheme.colorScheme.onSurface,
+                            tint = YakuInk,
                         )
                     }
                 }
             }
         }
-        HorizontalDivider(
-            thickness = 1.dp,
-            color = MaterialTheme.colorScheme.outline,
-        )
+        WashiHairline()
     }
 }
