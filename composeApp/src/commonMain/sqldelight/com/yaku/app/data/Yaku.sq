@@ -51,3 +51,24 @@ SELECT * FROM exchangeRateCache WHERE base = ?;
 upsertExchangeCache:
 INSERT OR REPLACE INTO exchangeRateCache(base, rates_json, fetched_at)
 VALUES (?, ?, ?);
+
+CREATE TABLE checklistItem (
+  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  body TEXT NOT NULL,
+  done INTEGER NOT NULL DEFAULT 0
+);
+
+selectAllChecklist:
+SELECT * FROM checklistItem ORDER BY id ASC;
+
+insertChecklist:
+INSERT INTO checklistItem(body, done) VALUES (?, 0);
+
+setChecklistDone:
+UPDATE checklistItem SET done = ? WHERE id = ?;
+
+deleteChecklist:
+DELETE FROM checklistItem WHERE id = ?;
+
+deleteDoneChecklist:
+DELETE FROM checklistItem WHERE done = 1;

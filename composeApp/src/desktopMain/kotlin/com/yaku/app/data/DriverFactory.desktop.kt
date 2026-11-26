@@ -63,6 +63,20 @@ private fun migrateOrCreate(driver: SqlDriver) {
         )
     }
 
+    if (!tableExists(driver, "checklistItem")) {
+        driver.execute(
+            null,
+            """
+            CREATE TABLE checklistItem (
+              id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+              body TEXT NOT NULL,
+              done INTEGER NOT NULL DEFAULT 0
+            )
+            """.trimIndent(),
+            0,
+        )
+    }
+
     if (currentVersion < schema.version) {
         writeUserVersion(driver, schema.version.toLong())
     }

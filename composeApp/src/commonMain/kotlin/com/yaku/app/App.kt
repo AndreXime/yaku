@@ -32,18 +32,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.yaku.app.catalog.CatalogScreen
+import com.yaku.app.checklist.ChecklistScreen
 import com.yaku.app.contas.ContasScreen
 import com.yaku.app.converter.ConverterScreen
 import com.yaku.app.cores.CoresScreen
 import com.yaku.app.data.YakuDatabase
+import com.yaku.app.datas.DatasScreen
 import com.yaku.app.expenses.ExpensesScreen
 import com.yaku.app.hub.HomeScreen
 import com.yaku.app.imagens.ImagensScreen
+import com.yaku.app.limpeza.LimpezaScreen
 import com.yaku.app.navigation.YakuScreen
 import com.yaku.app.passwords.PasswordsScreen
 import com.yaku.app.profile.ProfileScreen
 import com.yaku.app.theme.YakuContentMaxWidth
 import com.yaku.app.theme.YakuTheme
+import com.yaku.app.timer.TimerScreen
 import com.yaku.app.ui.WashiHairline
 import com.yaku.app.ui.YakuMotion
 
@@ -144,6 +148,13 @@ fun App(
                                 modifier = Modifier.fillMaxSize(),
                             )
                             YakuScreen.Contas -> ContasScreen(modifier = Modifier.fillMaxSize())
+                            YakuScreen.Limpeza -> LimpezaScreen(modifier = Modifier.fillMaxSize())
+                            YakuScreen.Timer -> TimerScreen(modifier = Modifier.fillMaxSize())
+                            YakuScreen.Datas -> DatasScreen(modifier = Modifier.fillMaxSize())
+                            YakuScreen.Checklist -> ChecklistScreen(
+                                database = database,
+                                modifier = Modifier.fillMaxSize(),
+                            )
                             YakuScreen.Cores -> CoresScreen(modifier = Modifier.fillMaxSize())
                             YakuScreen.Imagens -> ImagensScreen(modifier = Modifier.fillMaxSize())
                             YakuScreen.Profile -> ProfileScreen(modifier = Modifier.fillMaxSize())

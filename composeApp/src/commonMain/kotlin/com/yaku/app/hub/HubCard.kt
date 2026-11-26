@@ -1,13 +1,17 @@
 package com.yaku.app.hub
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Notes
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.Calculate
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.ColorLens
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.VpnKey
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.yaku.app.navigation.YakuScreen
@@ -49,6 +53,30 @@ val hubCards = listOf(
         description = "Porcentagem, desconto e juros.",
         destination = YakuScreen.Contas,
         icon = Icons.Filled.Calculate,
+    ),
+    HubCard(
+        title = "Limpeza de texto",
+        description = "Espaços, acentos, maiúsculas.",
+        destination = YakuScreen.Limpeza,
+        icon = Icons.AutoMirrored.Filled.Notes,
+    ),
+    HubCard(
+        title = "Timer",
+        description = "Cronômetro e countdown.",
+        destination = YakuScreen.Timer,
+        icon = Icons.Filled.Timer,
+    ),
+    HubCard(
+        title = "Datas",
+        description = "Diferença e soma de dias.",
+        destination = YakuScreen.Datas,
+        icon = Icons.Filled.CalendarMonth,
+    ),
+    HubCard(
+        title = "Checklist rápida",
+        description = "Lista local simples.",
+        destination = YakuScreen.Checklist,
+        icon = Icons.Filled.Checklist,
     ),
     HubCard(
         title = "Cores",
