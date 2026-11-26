@@ -20,9 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -33,7 +31,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.yaku.app.platform.rememberCopyTextToClipboard
@@ -49,10 +49,14 @@ import com.yaku.app.ui.WashiSheetHeader
 import com.yaku.app.ui.WashiTextButton
 import kotlin.math.roundToInt
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun CoresScreen(modifier: Modifier = Modifier) {
     var selected by remember { mutableStateOf<CoresCategory?>(null) }
     var currentHex by remember { mutableStateOf(loadColorHex()) }
+    BackHandler(enabled = selected != null) {
+        selected = null
+    }
 
     fun updateColor(hex: String) {
         val normalized = parseHex(hex)?.let { rgbToHex(it) } ?: return
@@ -80,37 +84,43 @@ private fun CoresHub(
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val useGrid = maxWidth >= 840.dp
         val categories = CoresCategory.entries
-        if (useGrid) {
-            VerticalLazyGridContainer(
-                columns = GridCells.Fixed(2),
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = 28.dp, vertical = 24.dp),
-                horizontalArrangement = Arrangement.spacedBy(40.dp),
-                verticalArrangement = Arrangement.spacedBy(0.dp),
-            ) {
-                itemsIndexed(categories, key = { _, category -> category.name }) { index, category ->
-                    WashiIndexRow(
-                        title = category.title,
-                        subtitle = category.description,
-                        icon = category.icon,
-                        onClick = { onOpen(category) },
-                        modifier = if (index % 2 == 1) Modifier.padding(top = 24.dp) else Modifier,
-                    )
-                }
+        VerticalScrollContainer(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = if (useGrid) {
+                PaddingValues(horizontal = 28.dp, vertical = 24.dp)
+            } else {
+                PaddingValues(24.dp)
+            },
+            verticalArrangement = Arrangement.Top,
+        ) {
+            if (!useGrid) {
+                WashiSheetHeader(
+                    title = "Cores",
+                    subtitle = "Picker, cartelas e nomes",
+                )
             }
-        } else {
-            VerticalLazyContainer(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(24.dp),
-                verticalArrangement = Arrangement.spacedBy(0.dp),
-            ) {
-                item {
-                    WashiSheetHeader(
-                        title = "Cores",
-                        subtitle = "Picker, cartelas e nomes",
-                    )
+            if (useGrid) {
+                categories.chunked(2).forEach { rowCategories ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(40.dp),
+                    ) {
+                        rowCategories.forEach { category ->
+                            WashiIndexRow(
+                                title = category.title,
+                                subtitle = category.description,
+                                icon = category.icon,
+                                onClick = { onOpen(category) },
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                        if (rowCategories.size == 1) {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
+                    }
                 }
-                itemsIndexed(categories, key = { _, category -> category.name }) { _, category ->
+            } else {
+                categories.forEach { category ->
                     WashiIndexRow(
                         title = category.title,
                         subtitle = category.description,

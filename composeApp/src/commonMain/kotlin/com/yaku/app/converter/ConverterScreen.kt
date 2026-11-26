@@ -5,12 +5,10 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.itemsIndexed
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -26,11 +24,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.unit.dp
 import com.yaku.app.data.YakuDatabase
-import com.yaku.app.ui.VerticalLazyContainer
-import com.yaku.app.ui.VerticalLazyGridContainer
 import com.yaku.app.ui.VerticalScrollContainer
 import com.yaku.app.ui.WashiIndexRow
 import com.yaku.app.ui.WashiSheetHeader
@@ -42,6 +40,7 @@ private enum class CurrencyRateState {
     Error,
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun ConverterScreen(
     database: YakuDatabase,
@@ -54,6 +53,9 @@ fun ConverterScreen(
     }
     DisposableEffect(Unit) {
         onDispose { exchangeClient.close() }
+    }
+    BackHandler(enabled = selected != null) {
+        selected = null
     }
 
     when (val category = selected) {
@@ -78,37 +80,43 @@ private fun ConverterHub(
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val useGrid = maxWidth >= 840.dp
         val categories = ConverterCategory.entries
-        if (useGrid) {
-            VerticalLazyGridContainer(
-                columns = GridCells.Fixed(2),
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = 28.dp, vertical = 24.dp),
-                horizontalArrangement = Arrangement.spacedBy(40.dp),
-                verticalArrangement = Arrangement.spacedBy(0.dp),
-            ) {
-                itemsIndexed(categories, key = { _, category -> category.name }) { index, category ->
-                    WashiIndexRow(
-                        title = category.title,
-                        subtitle = category.description,
-                        icon = category.icon,
-                        onClick = { onOpen(category) },
-                        modifier = if (index % 2 == 1) Modifier.padding(top = 24.dp) else Modifier,
-                    )
-                }
+        VerticalScrollContainer(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = if (useGrid) {
+                PaddingValues(horizontal = 28.dp, vertical = 24.dp)
+            } else {
+                PaddingValues(24.dp)
+            },
+            verticalArrangement = Arrangement.Top,
+        ) {
+            if (!useGrid) {
+                WashiSheetHeader(
+                    title = "Conversor",
+                    subtitle = "Unidades, moeda e bases",
+                )
             }
-        } else {
-            VerticalLazyContainer(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(24.dp),
-                verticalArrangement = Arrangement.spacedBy(0.dp),
-            ) {
-                item {
-                    WashiSheetHeader(
-                        title = "Conversor",
-                        subtitle = "Unidades, moeda e bases",
-                    )
+            if (useGrid) {
+                categories.chunked(2).forEach { rowCategories ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(40.dp),
+                    ) {
+                        rowCategories.forEach { category ->
+                            WashiIndexRow(
+                                title = category.title,
+                                subtitle = category.description,
+                                icon = category.icon,
+                                onClick = { onOpen(category) },
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                        if (rowCategories.size == 1) {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
+                    }
                 }
-                itemsIndexed(categories, key = { _, category -> category.name }) { _, category ->
+            } else {
+                categories.forEach { category ->
                     WashiIndexRow(
                         title = category.title,
                         subtitle = category.description,

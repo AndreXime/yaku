@@ -9,13 +9,17 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
@@ -29,7 +33,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.unit.dp
 import com.yaku.app.catalog.CatalogScreen
 import com.yaku.app.checklist.ChecklistScreen
@@ -52,6 +58,7 @@ import com.yaku.app.timer.TimerScreen
 import com.yaku.app.ui.WashiHairline
 import com.yaku.app.ui.YakuMotion
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun App(
     database: YakuDatabase,
@@ -66,14 +73,20 @@ fun App(
         var screen: YakuScreen by remember { mutableStateOf(YakuScreen.Home) }
         val showBack = screen !is YakuScreen.Home
         val onBack = { screen = YakuScreen.Home }
+        BackHandler(enabled = showBack, onBack = onBack)
         Scaffold(
             modifier = modifier.fillMaxSize(),
             containerColor = MaterialTheme.colorScheme.background,
+            contentWindowInsets = WindowInsets.safeDrawing,
             topBar = {
                 if (titleBar != null) {
                     titleBar(screen.title, showBack, onBack)
                 } else {
-                    Column(modifier = Modifier.fillMaxWidth()) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .windowInsetsPadding(WindowInsets.statusBars),
+                    ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
