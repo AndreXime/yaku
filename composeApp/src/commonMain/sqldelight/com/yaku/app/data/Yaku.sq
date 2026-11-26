@@ -35,6 +35,9 @@ WHERE id = ?;
 deleteCatalog:
 DELETE FROM catalogItem WHERE id = ?;
 
+deleteAllCatalog:
+DELETE FROM catalogItem;
+
 selectAllExpenses:
 SELECT * FROM expenseEntry ORDER BY entry_date DESC, id DESC;
 
@@ -44,6 +47,9 @@ VALUES (?, ?, ?, ?);
 
 deleteExpense:
 DELETE FROM expenseEntry WHERE id = ?;
+
+deleteAllExpenses:
+DELETE FROM expenseEntry;
 
 selectExchangeCache:
 SELECT * FROM exchangeRateCache WHERE base = ?;
@@ -64,6 +70,9 @@ SELECT * FROM checklistItem ORDER BY id ASC;
 insertChecklist:
 INSERT INTO checklistItem(body, done) VALUES (?, 0);
 
+insertChecklistFull:
+INSERT INTO checklistItem(body, done) VALUES (?, ?);
+
 setChecklistDone:
 UPDATE checklistItem SET done = ? WHERE id = ?;
 
@@ -72,3 +81,6 @@ DELETE FROM checklistItem WHERE id = ?;
 
 deleteDoneChecklist:
 DELETE FROM checklistItem WHERE done = 1;
+
+deleteAllChecklist:
+DELETE FROM checklistItem;

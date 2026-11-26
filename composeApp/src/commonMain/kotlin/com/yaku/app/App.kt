@@ -159,7 +159,10 @@ fun App(
                             YakuScreen.QrCode -> QrCodeScreen(modifier = Modifier.fillMaxSize())
                             YakuScreen.Cores -> CoresScreen(modifier = Modifier.fillMaxSize())
                             YakuScreen.Imagens -> ImagensScreen(modifier = Modifier.fillMaxSize())
-                            YakuScreen.Profile -> ProfileScreen(modifier = Modifier.fillMaxSize())
+                            YakuScreen.Profile -> ProfileScreen(
+                                database = database,
+                                modifier = Modifier.fillMaxSize(),
+                            )
                         }
                     }
                 }
