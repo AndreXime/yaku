@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -24,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.yaku.app.theme.YakuLacquer
 import com.yaku.app.ui.VerticalScrollContainer
+import com.yaku.app.ui.WashiFilterChip
 import com.yaku.app.ui.WashiHairline
 import com.yaku.app.ui.WashiPrimaryButton
 import com.yaku.app.ui.WashiSheetHeader
@@ -55,12 +54,12 @@ fun TimerScreen(modifier: Modifier = Modifier) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            ModeChip(
+            WashiFilterChip(
                 selected = mode == TimerMode.Stopwatch,
                 label = "Cronômetro",
                 onClick = { mode = TimerMode.Stopwatch },
             )
-            ModeChip(
+            WashiFilterChip(
                 selected = mode == TimerMode.Countdown,
                 label = "Countdown",
                 onClick = { mode = TimerMode.Countdown },
@@ -239,20 +238,3 @@ private fun CountdownPanel() {
     }
 }
 
-@Composable
-private fun ModeChip(
-    selected: Boolean,
-    label: String,
-    onClick: () -> Unit,
-) {
-    FilterChip(
-        selected = selected,
-        onClick = onClick,
-        label = { Text(label) },
-        colors = FilterChipDefaults.filterChipColors(
-            labelColor = MaterialTheme.colorScheme.onSurface,
-            selectedContainerColor = YakuLacquer.copy(alpha = 0.16f),
-            selectedLabelColor = YakuLacquer,
-        ),
-    )
-}

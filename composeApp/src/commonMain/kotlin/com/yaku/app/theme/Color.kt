@@ -9,12 +9,3 @@ val YakuSumi = Color(0xFF6E675C)
 val YakuSurface = Color(0xFFFAF7F0)
 val YakuHairline = YakuInk.copy(alpha = 0.12f)
 val YakuOnLacquer = Color(0xFFFAF7F0)
-
-val YakuPrimary = YakuLacquer
-val YakuOnPrimary = YakuOnLacquer
-val YakuSecondary = YakuSumi
-val YakuOnBackground = YakuInk
-val YakuOutline = YakuHairline
-val YakuMuted = YakuSumi
-val YakuError = YakuLacquer
-val YakuSurfaceVariant = YakuSurface

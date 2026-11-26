@@ -26,7 +26,7 @@ import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,11 +42,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.yaku.app.platform.rememberCopyTextToClipboard
 import kotlin.math.roundToInt
 
 private enum class PickerFormat {
@@ -61,7 +60,7 @@ fun NativeColorPicker(
     onHexChange: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val clipboard = LocalClipboardManager.current
+    val copyText = rememberCopyTextToClipboard()
     val rgb = parseHex(hex) ?: parseHex(DEFAULT_COLOR_HEX)!!
     val hsv = rgbToHsv(rgb)
     val hsl = rgbToHsl(rgb)
@@ -133,7 +132,7 @@ fun NativeColorPicker(
                 label = { Text(format.label()) },
             )
             IconButton(
-                onClick = { clipboard.setText(AnnotatedString(hex)) },
+                onClick = { copyText(hex) },
             ) {
                 Icon(
                     imageVector = Icons.Filled.ContentCopy,
@@ -300,7 +299,7 @@ private fun FormatDropdown(
             readOnly = true,
             singleLine = true,
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-            modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable),
+            modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
         )
         ExposedDropdownMenu(
             expanded = expanded,

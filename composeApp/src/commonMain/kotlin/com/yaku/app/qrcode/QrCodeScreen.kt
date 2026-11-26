@@ -15,8 +15,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -35,8 +33,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import com.yaku.app.theme.YakuBackground
 import com.yaku.app.theme.YakuHairline
-import com.yaku.app.theme.YakuLacquer
 import com.yaku.app.ui.VerticalScrollContainer
+import com.yaku.app.ui.WashiFilterChip
 import com.yaku.app.ui.WashiHairline
 import com.yaku.app.ui.WashiPrimaryButton
 import com.yaku.app.ui.WashiSheetHeader
@@ -122,7 +120,7 @@ fun QrCodeScreen(modifier: Modifier = Modifier) {
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             QrMode.entries.forEach { item ->
-                ModeChip(
+                WashiFilterChip(
                     selected = mode == item,
                     label = item.label(),
                     onClick = {
@@ -170,7 +168,7 @@ fun QrCodeScreen(modifier: Modifier = Modifier) {
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     WifiSecurity.entries.forEach { item ->
-                        ModeChip(
+                        WashiFilterChip(
                             selected = wifiSecurity == item,
                             label = item.label(),
                             onClick = { wifiSecurity = item },
@@ -196,7 +194,7 @@ fun QrCodeScreen(modifier: Modifier = Modifier) {
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             QrOutputSize.entries.forEach { item ->
-                ModeChip(
+                WashiFilterChip(
                     selected = outputSize == item,
                     label = item.label,
                     onClick = { outputSize = item },
@@ -210,7 +208,7 @@ fun QrCodeScreen(modifier: Modifier = Modifier) {
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             QrMargin.entries.forEach { item ->
-                ModeChip(
+                WashiFilterChip(
                     selected = margin == item,
                     label = item.label,
                     onClick = { margin = item },
@@ -224,7 +222,7 @@ fun QrCodeScreen(modifier: Modifier = Modifier) {
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             QrBackground.entries.forEach { item ->
-                ModeChip(
+                WashiFilterChip(
                     selected = background == item,
                     label = item.label,
                     onClick = { background = item },
@@ -286,24 +284,6 @@ fun QrCodeScreen(modifier: Modifier = Modifier) {
             )
         }
     }
-}
-
-@Composable
-private fun ModeChip(
-    selected: Boolean,
-    label: String,
-    onClick: () -> Unit,
-) {
-    FilterChip(
-        selected = selected,
-        onClick = onClick,
-        label = { Text(label) },
-        colors = FilterChipDefaults.filterChipColors(
-            labelColor = MaterialTheme.colorScheme.onSurface,
-            selectedContainerColor = YakuLacquer.copy(alpha = 0.16f),
-            selectedLabelColor = YakuLacquer,
-        ),
-    )
 }
 
 private fun suggestedFileName(mode: QrMode): String =

@@ -21,11 +21,10 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -42,9 +41,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
+import com.yaku.app.platform.rememberCopyTextToClipboard
+import com.yaku.app.ui.WashiFilterChip
 import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -59,7 +58,7 @@ fun ColorWheelPanel(
     onHexChange: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val clipboard = LocalClipboardManager.current
+    val copyText = rememberCopyTextToClipboard()
     val rgb = parseHex(hex) ?: parseHex(DEFAULT_COLOR_HEX)!!
     val hsv = rgbToHsv(rgb)
     var harmony by remember { mutableStateOf(ColorHarmony.Analogous) }
@@ -126,7 +125,7 @@ fun ColorWheelPanel(
                         singleLine = true,
                         label = { Text("Hex") },
                     )
-                    IconButton(onClick = { clipboard.setText(AnnotatedString(hex)) }) {
+                    IconButton(onClick = { copyText(hex) }) {
                         Icon(Icons.Filled.ContentCopy, contentDescription = "Copiar")
                     }
                 }
@@ -144,7 +143,7 @@ fun ColorWheelPanel(
                 }
                 OutlinedButton(
                     onClick = {
-                        clipboard.setText(AnnotatedString(palette.joinToString(", ")))
+                        copyText(palette.joinToString(", "))
                     },
                     modifier = Modifier.width(220.dp),
                 ) {
@@ -318,7 +317,7 @@ private fun HarmonyDropdown(
             label = { Text("Harmonia") },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             modifier = Modifier
-                .menuAnchor(MenuAnchorType.PrimaryNotEditable)
+                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                 .fillMaxWidth(),
         )
         ExposedDropdownMenu(
@@ -350,10 +349,10 @@ private fun HarmonyStrip(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            FilterChip(
+            WashiFilterChip(
                 selected = selected,
                 onClick = onSelectHarmony,
-                label = { Text(title) },
+                label = title,
             )
             Text(
                 text = "${colors.size} cores",

@@ -8,7 +8,7 @@ import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.ColorLens
 import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.filled.SwapHoriz
@@ -35,7 +35,7 @@ val hubCards = listOf(
         title = "Catálogo",
         description = "Itens para acompanhar e avaliar.",
         destination = YakuScreen.Catalog,
-        icon = Icons.Filled.MenuBook,
+        icon = Icons.AutoMirrored.Filled.MenuBook,
     ),
     HubCard(
         title = "Gerador de senhas",

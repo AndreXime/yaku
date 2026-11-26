@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -22,8 +20,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.yaku.app.data.YakuDatabase
-import com.yaku.app.theme.YakuLacquer
 import com.yaku.app.ui.VerticalLazyContainer
+import com.yaku.app.ui.WashiFilterChip
 import com.yaku.app.ui.WashiHairline
 import com.yaku.app.ui.WashiListRow
 import com.yaku.app.ui.WashiPrimaryButton
@@ -63,13 +61,13 @@ fun CatalogScreen(
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                QuietFilterChip(
+                WashiFilterChip(
                     selected = filter == null,
                     onClick = { filter = null },
                     label = "Todos",
                 )
                 CatalogStatus.entries.forEach { value ->
-                    QuietFilterChip(
+                    WashiFilterChip(
                         selected = filter == value,
                         onClick = { filter = value },
                         label = value.label(),
@@ -101,7 +99,7 @@ fun CatalogScreen(
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     CatalogStatus.entries.forEach { value ->
-                        QuietFilterChip(
+                        WashiFilterChip(
                             selected = status == value,
                             onClick = { status = value },
                             label = value.label(),
@@ -191,29 +189,6 @@ fun CatalogScreen(
             }
         }
     }
-}
-
-@Composable
-private fun QuietFilterChip(
-    selected: Boolean,
-    onClick: () -> Unit,
-    label: String,
-) {
-    FilterChip(
-        selected = selected,
-        onClick = onClick,
-        label = { Text(label) },
-        colors = FilterChipDefaults.filterChipColors(
-            selectedContainerColor = YakuLacquer,
-            selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-        ),
-        border = FilterChipDefaults.filterChipBorder(
-            enabled = true,
-            selected = selected,
-            borderColor = MaterialTheme.colorScheme.outline,
-            selectedBorderColor = YakuLacquer,
-        ),
-    )
 }
 
 private fun CatalogStatus.label(): String = when (this) {

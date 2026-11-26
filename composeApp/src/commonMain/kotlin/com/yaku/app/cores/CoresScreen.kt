@@ -24,7 +24,6 @@ import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -36,12 +35,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
+import com.yaku.app.platform.rememberCopyTextToClipboard
 import com.yaku.app.ui.VerticalLazyContainer
 import com.yaku.app.ui.VerticalLazyGridContainer
 import com.yaku.app.ui.VerticalScrollContainer
+import com.yaku.app.ui.WashiFilterChip
 import com.yaku.app.ui.WashiHairline
 import com.yaku.app.ui.WashiIndexRow
 import com.yaku.app.ui.WashiListRow
@@ -185,7 +184,7 @@ private fun PickerSection(
     currentHex: String,
     onColorChange: (String) -> Unit,
 ) {
-    val clipboard = LocalClipboardManager.current
+    val copyText = rememberCopyTextToClipboard()
     val rgb = parseHex(currentHex) ?: parseHex(DEFAULT_COLOR_HEX)!!
     val hsl = rgbToHsl(rgb)
     var harmony by remember { mutableStateOf(ColorHarmony.Analogous) }
@@ -218,10 +217,10 @@ private fun PickerSection(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 ColorHarmony.entries.forEach { value ->
-                    FilterChip(
+                    WashiFilterChip(
                         selected = harmony == value,
                         onClick = { harmony = value },
-                        label = { Text(value.label()) },
+                        label = value.label(),
                     )
                 }
             }
@@ -249,7 +248,7 @@ private fun PickerSection(
             )
             WashiTextButton(
                 text = "Copiar CSS / SCSS / HTML",
-                onClick = { clipboard.setText(AnnotatedString(cssBlock(currentHex))) },
+                onClick = { copyText(cssBlock(currentHex)) },
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -275,7 +274,7 @@ private fun ChartSection(
     onColorChange: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val clipboard = LocalClipboardManager.current
+    val copyText = rememberCopyTextToClipboard()
     var family by remember { mutableStateOf(PaletteFamily.Tailwind) }
     val swatches = remember(family) { swatchesFor(family) }
 
@@ -288,10 +287,10 @@ private fun ChartSection(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             PaletteFamily.entries.forEach { value ->
-                FilterChip(
+                WashiFilterChip(
                     selected = family == value,
                     onClick = { family = value },
-                    label = { Text(value.title) },
+                    label = value.title,
                 )
             }
         }
@@ -309,7 +308,7 @@ private fun ChartSection(
                     hex = swatch.hex,
                     onClick = {
                         onColorChange(swatch.hex)
-                        clipboard.setText(AnnotatedString(swatch.hex))
+                        copyText(swatch.hex)
                     },
                 )
             }
@@ -322,7 +321,7 @@ private fun NamesSection(
     onColorChange: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val clipboard = LocalClipboardManager.current
+    val copyText = rememberCopyTextToClipboard()
     var query by remember { mutableStateOf("") }
     val groups = remember(query) { filterHtmlColorGroups(query) }
 
@@ -353,7 +352,7 @@ private fun NamesSection(
                         subtitle = swatch.hex,
                         onClick = {
                             onColorChange(swatch.hex)
-                            clipboard.setText(AnnotatedString(swatch.hex))
+                            copyText(swatch.hex)
                         },
                     )
                 }

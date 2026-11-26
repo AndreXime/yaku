@@ -20,10 +20,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import com.yaku.app.platform.rememberCopyTextToClipboard
 import com.yaku.app.ui.VerticalScrollContainer
 import com.yaku.app.ui.WashiHairline
 import com.yaku.app.ui.WashiPrimaryButton
@@ -37,7 +36,7 @@ fun PasswordsScreen(modifier: Modifier = Modifier) {
     var digits by remember { mutableStateOf(true) }
     var symbols by remember { mutableStateOf(false) }
     var password by remember { mutableStateOf("") }
-    val clipboard = LocalClipboardManager.current
+    val copyText = rememberCopyTextToClipboard()
 
     VerticalScrollContainer(
         modifier = modifier.fillMaxSize(),
@@ -102,7 +101,7 @@ fun PasswordsScreen(modifier: Modifier = Modifier) {
         if (password.isNotEmpty()) {
             WashiTextButton(
                 text = "Copiar",
-                onClick = { clipboard.setText(AnnotatedString(password)) },
+                onClick = { copyText(password) },
                 modifier = Modifier.fillMaxWidth(),
             )
         }

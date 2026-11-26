@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -23,8 +21,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.yaku.app.data.YakuDatabase
-import com.yaku.app.theme.YakuLacquer
+import com.yaku.app.platform.todayIsoDateUtc
 import com.yaku.app.ui.VerticalLazyContainer
+import com.yaku.app.ui.WashiFilterChip
 import com.yaku.app.ui.WashiHairline
 import com.yaku.app.ui.WashiListRow
 import com.yaku.app.ui.WashiPrimaryButton
@@ -39,7 +38,7 @@ fun ExpensesScreen(
     val repository = remember(database) { ExpenseRepository(database) }
     var entries by remember { mutableStateOf(repository.getAll()) }
     var amountInput by remember { mutableStateOf("") }
-    var dateInput by remember { mutableStateOf("2026-11-24") }
+    var dateInput by remember { mutableStateOf(todayIsoDateUtc()) }
     var categoryInput by remember { mutableStateOf("") }
     var entryType by remember { mutableStateOf(EntryType.Expense) }
 
@@ -106,12 +105,12 @@ fun ExpensesScreen(
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                QuietFilterChip(
+                WashiFilterChip(
                     selected = entryType == EntryType.Income,
                     onClick = { entryType = EntryType.Income },
                     label = "Entrada",
                 )
-                QuietFilterChip(
+                WashiFilterChip(
                     selected = entryType == EntryType.Expense,
                     onClick = { entryType = EntryType.Expense },
                     label = "Saída",
@@ -176,29 +175,6 @@ fun ExpensesScreen(
             }
         }
     }
-}
-
-@Composable
-private fun QuietFilterChip(
-    selected: Boolean,
-    onClick: () -> Unit,
-    label: String,
-) {
-    FilterChip(
-        selected = selected,
-        onClick = onClick,
-        label = { Text(label) },
-        colors = FilterChipDefaults.filterChipColors(
-            selectedContainerColor = YakuLacquer,
-            selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-        ),
-        border = FilterChipDefaults.filterChipBorder(
-            enabled = true,
-            selected = selected,
-            borderColor = MaterialTheme.colorScheme.outline,
-            selectedBorderColor = YakuLacquer,
-        ),
-    )
 }
 
 private fun EntryType.label(): String = when (this) {

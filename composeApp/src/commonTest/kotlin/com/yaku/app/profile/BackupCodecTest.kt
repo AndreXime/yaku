@@ -1,9 +1,11 @@
 package com.yaku.app.profile
 
+import com.yaku.app.platform.formatUtcDateTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+
 class BackupCodecTest {
     @Test
     fun encodeDecode_roundTrip() {
@@ -39,7 +41,7 @@ class BackupCodecTest {
 
     @Test
     fun suggestedFileName_usesDate() {
-        assertEquals("1970-01-01T00:00:00Z", formatExportedAt(0))
+        assertEquals("1970-01-01T00:00:00Z", formatUtcDateTime(0))
         assertEquals("yaku-backup-1970-01-01.json", suggestedBackupFileName(0))
     }
 }

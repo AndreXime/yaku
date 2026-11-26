@@ -5,13 +5,18 @@ Hub Kotlin Multiplatform (Compose) para Android e Desktop, com mini apps do dia 
 ## Mini apps
 
 - **Controle de gastos** — entradas, saídas, categorias e saldo persistido
-- **Catálogo** — livros e filmes (quero / em andamento / concluído + nota)
+- **Catálogo** — qualquer item para acompanhar e avaliar
 - **Gerador de senhas** — tamanho e charset configuráveis, com cópia
 - **Conversor** — unidades, moedas e bases numéricas
 - **Contas** — porcentagem, desconto e juros
+- **Limpeza de texto** — espaços, acentos, maiúsculas
+- **Timer** — cronômetro e countdown
+- **Datas** — diferença e soma de dias
+- **Checklist rápida** — lista local persistida
+- **QR Code** — gerar e salvar PNG
 - **Cores** — seletor, roda, cartelas e nomes HTML
 - **Imagens** — comprimir, redimensionar e converter (PNG / JPG / WebP)
-- **Perfil** — sobre o app
+- **Perfil** — sobre o app, exportar e importar dados
 
 ## Rodar em modo debug
 

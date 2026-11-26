@@ -16,8 +16,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
@@ -38,6 +36,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import com.yaku.app.theme.YakuLacquer
 import com.yaku.app.ui.VerticalScrollContainer
+import com.yaku.app.ui.WashiFilterChip
 import com.yaku.app.ui.WashiHairline
 import com.yaku.app.ui.WashiPanel
 import com.yaku.app.ui.WashiPrimaryButton
@@ -211,15 +210,11 @@ fun ImagensScreen(modifier: Modifier = Modifier) {
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 MaxWidth.entries.forEach { option ->
-                    FilterChip(
+                    WashiFilterChip(
                         selected = maxWidth == option,
                         onClick = { maxWidth = option },
                         enabled = !saving,
-                        label = { Text(option.label()) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = YakuLacquer,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-                        ),
+                        label = option.label(),
                     )
                 }
             }
@@ -232,15 +227,11 @@ fun ImagensScreen(modifier: Modifier = Modifier) {
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 OutputFormat.entries.forEach { option ->
-                    FilterChip(
+                    WashiFilterChip(
                         selected = format == option,
                         onClick = { format = option },
                         enabled = !saving,
-                        label = { Text(option.label()) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = YakuLacquer,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-                        ),
+                        label = option.label(),
                     )
                 }
             }
