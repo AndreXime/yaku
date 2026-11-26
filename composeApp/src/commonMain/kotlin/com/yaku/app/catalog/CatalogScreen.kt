@@ -39,7 +39,7 @@ fun CatalogScreen(
     var items by remember { mutableStateOf(repository.getAll()) }
     var filter by remember { mutableStateOf<CatalogStatus?>(null) }
     var title by remember { mutableStateOf("") }
-    var mediaType by remember { mutableStateOf(MediaType.Book) }
+    var category by remember { mutableStateOf("") }
     var status by remember { mutableStateOf(CatalogStatus.WantTo) }
     var ratingDraft by remember { mutableStateOf("") }
     var completingId by remember { mutableStateOf<Long?>(null) }
@@ -58,7 +58,7 @@ fun CatalogScreen(
         item {
             WashiSheetHeader(
                 title = "Catálogo",
-                subtitle = "Livros e filmes",
+                subtitle = "Qualquer coisa para acompanhar",
             )
         }
         item {
@@ -91,15 +91,14 @@ fun CatalogScreen(
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    MediaType.entries.forEach { value ->
-                        QuietFilterChip(
-                            selected = mediaType == value,
-                            onClick = { mediaType = value },
-                            label = value.label(),
-                        )
-                    }
-                }
+                OutlinedTextField(
+                    value = category,
+                    onValueChange = { category = it },
+                    label = { Text("Tipo") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    placeholder = { Text("Livro, série, jogo, curso...") },
+                )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     CatalogStatus.entries.forEach { value ->
                         QuietFilterChip(
@@ -112,16 +111,18 @@ fun CatalogScreen(
                 WashiPrimaryButton(
                     text = "Adicionar",
                     onClick = {
-                        val trimmed = title.trim()
-                        if (trimmed.isEmpty()) return@WashiPrimaryButton
+                        val trimmedTitle = title.trim()
+                        if (trimmedTitle.isEmpty()) return@WashiPrimaryButton
+                        val trimmedCategory = category.trim().ifEmpty { "Geral" }
                         repository.add(
                             CatalogItem(
-                                title = trimmed,
-                                mediaType = mediaType,
+                                title = trimmedTitle,
+                                category = trimmedCategory,
                                 status = status,
                             ),
                         )
                         title = ""
+                        category = ""
                         refresh()
                     },
                     modifier = Modifier.fillMaxWidth(),
@@ -144,14 +145,14 @@ fun CatalogScreen(
                     style = MaterialTheme.typography.bodyLarge,
                 )
                 Text(
-                    text = "Adicione um livro ou filme para começar.",
+                    text = "Adicione um item para começar.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         } else {
             items(visibleItems, key = { it.id }) { item ->
-                val subtitle = "${item.mediaType.label()} · ${item.status.label()}" +
+                val subtitle = "${displayCatalogCategory(item.category)} · ${item.status.label()}" +
                     (item.rating?.let { " · nota $it" } ?: "")
                 Column {
                     WashiListRow(
@@ -213,11 +214,6 @@ private fun QuietFilterChip(
             selectedBorderColor = YakuLacquer,
         ),
     )
-}
-
-private fun MediaType.label(): String = when (this) {
-    MediaType.Book -> "Livro"
-    MediaType.Movie -> "Filme"
 }
 
 private fun CatalogStatus.label(): String = when (this) {

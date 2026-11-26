@@ -33,7 +33,7 @@ val hubCards = listOf(
     ),
     HubCard(
         title = "Catálogo",
-        description = "Livros e filmes para ver, ler e avaliar.",
+        description = "Itens para acompanhar e avaliar.",
         destination = YakuScreen.Catalog,
         icon = Icons.Filled.MenuBook,
     ),

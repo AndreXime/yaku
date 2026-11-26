@@ -10,7 +10,7 @@ class CatalogRepository(private val db: YakuDatabase) {
     fun add(item: CatalogItem) {
         db.yakuQueries.insertCatalog(
             title = item.title,
-            media_type = item.mediaType.name,
+            media_type = item.category,
             status = item.status.name,
             rating = item.rating?.toLong(),
         )
@@ -19,7 +19,7 @@ class CatalogRepository(private val db: YakuDatabase) {
     fun update(item: CatalogItem) {
         db.yakuQueries.updateCatalog(
             title = item.title,
-            media_type = item.mediaType.name,
+            media_type = item.category,
             status = item.status.name,
             rating = item.rating?.toLong(),
             id = item.id,
@@ -41,7 +41,7 @@ private fun CatalogItemEntity.toModel(): CatalogItem =
     CatalogItem(
         id = id,
         title = title,
-        mediaType = MediaType.valueOf(media_type),
+        category = media_type,
         status = CatalogStatus.valueOf(status),
         rating = rating?.toInt(),
     )

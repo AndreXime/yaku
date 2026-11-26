@@ -19,7 +19,7 @@ class CatalogRepositoryTest {
         repository.add(
             CatalogItem(
                 title = "Duna",
-                mediaType = MediaType.Movie,
+                category = "Filme",
                 status = CatalogStatus.WantTo,
             ),
         )
@@ -28,6 +28,20 @@ class CatalogRepositoryTest {
         val done = repository.getAll().single()
         assertEquals(CatalogStatus.Done, done.status)
         assertEquals(5, done.rating)
+        assertEquals("Filme", done.category)
         assertTrue(done.title == "Duna")
+    }
+
+    @Test
+    fun acceptsAnyCategory() {
+        val repository = repository()
+        repository.add(
+            CatalogItem(
+                title = "Celeste",
+                category = "Jogo",
+                status = CatalogStatus.InProgress,
+            ),
+        )
+        assertEquals("Jogo", repository.getAll().single().category)
     }
 }

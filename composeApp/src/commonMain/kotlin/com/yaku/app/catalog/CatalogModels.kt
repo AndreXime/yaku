@@ -1,10 +1,5 @@
 package com.yaku.app.catalog
 
-enum class MediaType {
-    Book,
-    Movie,
-}
-
 enum class CatalogStatus {
     WantTo,
     InProgress,
@@ -14,7 +9,14 @@ enum class CatalogStatus {
 data class CatalogItem(
     val id: Long = 0,
     val title: String,
-    val mediaType: MediaType,
+    val category: String,
     val status: CatalogStatus,
     val rating: Int? = null,
 )
+
+fun displayCatalogCategory(raw: String): String =
+    when (raw) {
+        "Book" -> "Livro"
+        "Movie" -> "Filme"
+        else -> raw
+    }
