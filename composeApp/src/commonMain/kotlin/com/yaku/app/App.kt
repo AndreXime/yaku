@@ -45,6 +45,7 @@ import com.yaku.app.limpeza.LimpezaScreen
 import com.yaku.app.navigation.YakuScreen
 import com.yaku.app.passwords.PasswordsScreen
 import com.yaku.app.profile.ProfileScreen
+import com.yaku.app.qrcode.QrCodeScreen
 import com.yaku.app.theme.YakuContentMaxWidth
 import com.yaku.app.theme.YakuTheme
 import com.yaku.app.timer.TimerScreen
@@ -155,6 +156,7 @@ fun App(
                                 database = database,
                                 modifier = Modifier.fillMaxSize(),
                             )
+                            YakuScreen.QrCode -> QrCodeScreen(modifier = Modifier.fillMaxSize())
                             YakuScreen.Cores -> CoresScreen(modifier = Modifier.fillMaxSize())
                             YakuScreen.Imagens -> ImagensScreen(modifier = Modifier.fillMaxSize())
                             YakuScreen.Profile -> ProfileScreen(modifier = Modifier.fillMaxSize())

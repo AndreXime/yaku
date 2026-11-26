@@ -10,6 +10,7 @@ import androidx.compose.material.icons.filled.ColorLens
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.VpnKey
@@ -77,6 +78,12 @@ val hubCards = listOf(
         description = "Lista local simples.",
         destination = YakuScreen.Checklist,
         icon = Icons.Filled.Checklist,
+    ),
+    HubCard(
+        title = "QR Code",
+        description = "Gerar e salvar como PNG.",
+        destination = YakuScreen.QrCode,
+        icon = Icons.Filled.QrCode2,
     ),
     HubCard(
         title = "Cores",

@@ -35,6 +35,7 @@ kotlin {
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.sqldelight.runtime)
             implementation(libs.sqldelight.coroutines)
+            implementation(libs.qrcode.kotlin)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
