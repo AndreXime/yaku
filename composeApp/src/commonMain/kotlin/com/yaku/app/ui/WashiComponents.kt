@@ -107,8 +107,13 @@ fun WashiTextButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     lacquer: Boolean = true,
+    enabled: Boolean = true,
 ) {
-    TextButton(onClick = onClick, modifier = modifier.heightIn(min = 44.dp)) {
+    TextButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier.heightIn(min = 44.dp),
+    ) {
         Text(
             text = text,
             style = MaterialTheme.typography.labelLarge,

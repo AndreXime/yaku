@@ -14,5 +14,6 @@ sealed class YakuScreen(val title: String) {
     data object QrCode : YakuScreen("QR Code")
     data object Cores : YakuScreen("Cores")
     data object Imagens : YakuScreen("Imagens")
+    data object Pdf : YakuScreen("PDF")
     data object Profile : YakuScreen("Perfil")
 }

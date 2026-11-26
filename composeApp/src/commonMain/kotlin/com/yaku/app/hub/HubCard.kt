@@ -10,6 +10,7 @@ import androidx.compose.material.icons.filled.ColorLens
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.Timer
@@ -96,6 +97,12 @@ val hubCards = listOf(
         description = "Comprimir, redimensionar e converter formatos.",
         destination = YakuScreen.Imagens,
         icon = Icons.Filled.Image,
+    ),
+    HubCard(
+        title = "PDF",
+        description = "Abrir e visualizar páginas.",
+        destination = YakuScreen.Pdf,
+        icon = Icons.Filled.PictureAsPdf,
     ),
     HubCard(
         title = "Perfil",

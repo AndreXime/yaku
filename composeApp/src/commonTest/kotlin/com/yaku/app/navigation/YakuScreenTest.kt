@@ -19,6 +19,7 @@ class YakuScreenTest {
         assertEquals("QR Code", YakuScreen.QrCode.title)
         assertEquals("Cores", YakuScreen.Cores.title)
         assertEquals("Imagens", YakuScreen.Imagens.title)
+        assertEquals("PDF", YakuScreen.Pdf.title)
         assertEquals("Perfil", YakuScreen.Profile.title)
     }
 }

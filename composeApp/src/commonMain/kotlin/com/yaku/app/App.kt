@@ -28,6 +28,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -50,6 +51,9 @@ import com.yaku.app.imagens.ImagensScreen
 import com.yaku.app.limpeza.LimpezaScreen
 import com.yaku.app.navigation.YakuScreen
 import com.yaku.app.passwords.PasswordsScreen
+import com.yaku.app.pdf.hasInboundPdf
+import com.yaku.app.pdf.observeInboundPdf
+import com.yaku.app.pdf.PdfScreen
 import com.yaku.app.profile.ProfileScreen
 import com.yaku.app.qrcode.QrCodeScreen
 import com.yaku.app.theme.YakuContentMaxWidth
@@ -70,16 +74,42 @@ fun App(
     ) -> Unit)? = null,
 ) {
     YakuTheme {
-        var screen: YakuScreen by remember { mutableStateOf(YakuScreen.Home) }
+        var screen: YakuScreen by remember {
+            mutableStateOf(if (hasInboundPdf()) YakuScreen.Pdf else YakuScreen.Home)
+        }
+        var immersivePdf by remember { mutableStateOf(false) }
+        DisposableEffect(Unit) {
+            val stop = observeInboundPdf {
+                screen = YakuScreen.Pdf
+            }
+            onDispose(stop)
+        }
+        DisposableEffect(screen) {
+            if (screen !is YakuScreen.Pdf) {
+                immersivePdf = false
+            }
+            onDispose { }
+        }
         val showBack = screen !is YakuScreen.Home
-        val onBack = { screen = YakuScreen.Home }
+        val onBack = {
+            immersivePdf = false
+            screen = YakuScreen.Home
+        }
         BackHandler(enabled = showBack, onBack = onBack)
         Scaffold(
             modifier = modifier.fillMaxSize(),
             containerColor = MaterialTheme.colorScheme.background,
-            contentWindowInsets = WindowInsets.safeDrawing,
+            contentWindowInsets = if (immersivePdf) {
+                WindowInsets(0, 0, 0, 0)
+            } else {
+                WindowInsets.safeDrawing
+            },
             topBar = {
-                if (titleBar != null) {
+                if (immersivePdf) {
+                    if (titleBar != null) {
+                        titleBar("", true, onBack)
+                    }
+                } else if (titleBar != null) {
                     titleBar(screen.title, showBack, onBack)
                 } else {
                     Column(
@@ -117,7 +147,9 @@ fun App(
         ) { innerPadding ->
             val contentModifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
+                .then(
+                    if (immersivePdf) Modifier else Modifier.padding(innerPadding),
+                )
             AnimatedContent(
                 targetState = screen,
                 transitionSpec = {
@@ -139,9 +171,16 @@ fun App(
                 ) {
                     Box(
                         modifier = Modifier
-                            .widthIn(max = YakuContentMaxWidth)
-                            .fillMaxWidth()
-                            .fillMaxHeight(),
+                            .then(
+                                if (immersivePdf) {
+                                    Modifier.fillMaxSize()
+                                } else {
+                                    Modifier
+                                        .widthIn(max = YakuContentMaxWidth)
+                                        .fillMaxWidth()
+                                        .fillMaxHeight()
+                                },
+                            ),
                     ) {
                         when (target) {
                             YakuScreen.Home -> HomeScreen(
@@ -172,6 +211,10 @@ fun App(
                             YakuScreen.QrCode -> QrCodeScreen(modifier = Modifier.fillMaxSize())
                             YakuScreen.Cores -> CoresScreen(modifier = Modifier.fillMaxSize())
                             YakuScreen.Imagens -> ImagensScreen(modifier = Modifier.fillMaxSize())
+                            YakuScreen.Pdf -> PdfScreen(
+                                modifier = Modifier.fillMaxSize(),
+                                onImmersiveChange = { immersivePdf = it },
+                            )
                             YakuScreen.Profile -> ProfileScreen(
                                 database = database,
                                 modifier = Modifier.fillMaxSize(),
