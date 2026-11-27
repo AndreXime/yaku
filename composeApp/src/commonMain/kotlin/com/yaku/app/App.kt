@@ -54,7 +54,7 @@ import com.yaku.app.passwords.PasswordsScreen
 import com.yaku.app.pdf.hasInboundPdf
 import com.yaku.app.pdf.observeInboundPdf
 import com.yaku.app.pdf.PdfScreen
-import com.yaku.app.profile.ProfileScreen
+import com.yaku.app.settings.SettingsScreen
 import com.yaku.app.qrcode.QrCodeScreen
 import com.yaku.app.theme.YakuContentMaxWidth
 import com.yaku.app.theme.YakuTheme
@@ -215,7 +215,7 @@ fun App(
                                 modifier = Modifier.fillMaxSize(),
                                 onImmersiveChange = { immersivePdf = it },
                             )
-                            YakuScreen.Profile -> ProfileScreen(
+                            YakuScreen.Settings -> SettingsScreen(
                                 database = database,
                                 modifier = Modifier.fillMaxSize(),
                             )

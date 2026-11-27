@@ -1,4 +1,4 @@
-package com.yaku.app.profile
+package com.yaku.app.settings
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.yaku.app.data.YakuDatabase

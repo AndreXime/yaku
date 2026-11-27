@@ -16,7 +16,7 @@ Hub Kotlin Multiplatform (Compose) para Android e Desktop, com mini apps do dia 
 - **QR Code** — gerar e salvar PNG
 - **Cores** — seletor, roda, cartelas e nomes HTML
 - **Imagens** — comprimir, redimensionar e converter (PNG / JPG / WebP)
-- **Perfil** — sobre o app, exportar e importar dados
+- **Configurações** — miniapps no hub, exportar e importar dados
 
 ## Rodar em modo debug
 

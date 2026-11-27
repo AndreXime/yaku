@@ -20,6 +20,6 @@ class YakuScreenTest {
         assertEquals("Cores", YakuScreen.Cores.title)
         assertEquals("Imagens", YakuScreen.Imagens.title)
         assertEquals("PDF", YakuScreen.Pdf.title)
-        assertEquals("Perfil", YakuScreen.Profile.title)
+        assertEquals("Configurações", YakuScreen.Settings.title)
     }
 }

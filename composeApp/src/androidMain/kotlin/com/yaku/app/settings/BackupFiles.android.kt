@@ -1,4 +1,4 @@
-package com.yaku.app.profile
+package com.yaku.app.settings
 
 import android.net.Uri
 import androidx.activity.ComponentActivity

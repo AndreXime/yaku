@@ -1,4 +1,4 @@
-package com.yaku.app.profile
+package com.yaku.app.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -16,9 +17,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.yaku.app.data.YakuDatabase
+import com.yaku.app.hub.hubVisibilityKey
+import com.yaku.app.hub.isHubCardVisible
+import com.yaku.app.hub.setHubCardVisible
+import com.yaku.app.hub.toggleableHubCards
 import com.yaku.app.theme.YakuLacquer
 import com.yaku.app.ui.VerticalScrollContainer
 import com.yaku.app.ui.WashiHairline
@@ -30,7 +36,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-fun ProfileScreen(
+fun SettingsScreen(
     database: YakuDatabase,
     modifier: Modifier = Modifier,
 ) {
@@ -61,6 +67,47 @@ fun ProfileScreen(
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onBackground,
         )
+
+        WashiHairline()
+
+        Text(
+            text = "Miniapps",
+            style = MaterialTheme.typography.titleMedium,
+        )
+        Text(
+            text = "Escolha o que aparece no hub. Configurações fica sempre no hub.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        var hubVisibility by remember {
+            mutableStateOf(
+                toggleableHubCards.associate { card ->
+                    val key = checkNotNull(hubVisibilityKey(card.destination))
+                    key to isHubCardVisible(key)
+                },
+            )
+        }
+        toggleableHubCards.forEach { card ->
+            val key = checkNotNull(hubVisibilityKey(card.destination))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = card.title,
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.weight(1f),
+                )
+                Switch(
+                    checked = hubVisibility[key] != false,
+                    onCheckedChange = { visible ->
+                        setHubCardVisible(key, visible)
+                        hubVisibility = hubVisibility + (key to visible)
+                    },
+                )
+            }
+        }
 
         WashiHairline()
 

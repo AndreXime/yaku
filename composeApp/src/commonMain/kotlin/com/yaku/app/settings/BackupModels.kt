@@ -1,4 +1,4 @@
-package com.yaku.app.profile
+package com.yaku.app.settings
 
 import kotlinx.serialization.Serializable
 

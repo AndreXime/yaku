@@ -1,4 +1,4 @@
-package com.yaku.app.profile
+package com.yaku.app.settings
 
 import com.yaku.app.data.YakuDatabase
 import com.yaku.app.platform.epochNowMillis

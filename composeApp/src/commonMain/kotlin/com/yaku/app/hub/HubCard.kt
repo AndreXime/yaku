@@ -9,8 +9,8 @@ import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.ColorLens
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.automirrored.filled.MenuBook
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PictureAsPdf
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.Timer
@@ -105,9 +105,9 @@ val hubCards = listOf(
         icon = Icons.Filled.PictureAsPdf,
     ),
     HubCard(
-        title = "Perfil",
-        description = "Sobre o Yaku.",
-        destination = YakuScreen.Profile,
-        icon = Icons.Filled.Person,
+        title = "Configurações",
+        description = "Miniapps, dados e sobre o Yaku.",
+        destination = YakuScreen.Settings,
+        icon = Icons.Filled.Settings,
     ),
 )

@@ -1,4 +1,4 @@
-package com.yaku.app.profile
+package com.yaku.app.settings
 
 sealed class BackupSaveResult {
     data class Saved(val pathLabel: String) : BackupSaveResult()

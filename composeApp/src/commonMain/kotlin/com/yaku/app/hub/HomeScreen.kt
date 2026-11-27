@@ -26,6 +26,7 @@ fun HomeScreen(
     onOpen: (YakuScreen) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val cards = visibleHubCards()
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val useGrid = maxWidth >= 840.dp
         VerticalScrollContainer(
@@ -39,7 +40,7 @@ fun HomeScreen(
         ) {
             HubHeader()
             if (useGrid) {
-                hubCards.chunked(2).forEach { rowCards ->
+                cards.chunked(2).forEach { rowCards ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(40.dp),
@@ -57,7 +58,7 @@ fun HomeScreen(
                     }
                 }
             } else {
-                hubCards.forEach { card ->
+                cards.forEach { card ->
                     HubIndexItem(card = card, onOpen = onOpen)
                 }
             }

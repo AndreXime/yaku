@@ -15,5 +15,5 @@ sealed class YakuScreen(val title: String) {
     data object Cores : YakuScreen("Cores")
     data object Imagens : YakuScreen("Imagens")
     data object Pdf : YakuScreen("PDF")
-    data object Profile : YakuScreen("Perfil")
+    data object Settings : YakuScreen("Configurações")
 }
