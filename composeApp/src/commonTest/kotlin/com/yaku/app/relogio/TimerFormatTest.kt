@@ -1,4 +1,4 @@
-package com.yaku.app.timer
+package com.yaku.app.relogio
 
 import kotlin.test.Test
 import kotlin.test.assertEquals

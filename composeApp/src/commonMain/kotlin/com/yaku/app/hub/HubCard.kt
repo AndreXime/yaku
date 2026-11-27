@@ -14,7 +14,7 @@ import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.filled.SwapHoriz
-import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.filled.AccessAlarm
 import androidx.compose.material.icons.filled.VpnKey
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.yaku.app.navigation.YakuScreen
@@ -70,10 +70,10 @@ val hubCards = listOf(
         icon = Icons.AutoMirrored.Filled.Notes,
     ),
     HubCard(
-        title = "Timer",
-        description = "Cronômetro e countdown.",
-        destination = YakuScreen.Timer,
-        icon = Icons.Filled.Timer,
+        title = "Relógio",
+        description = "Alarme, cronômetro e timer.",
+        destination = YakuScreen.Relogio,
+        icon = Icons.Filled.AccessAlarm,
     ),
     HubCard(
         title = "Datas",

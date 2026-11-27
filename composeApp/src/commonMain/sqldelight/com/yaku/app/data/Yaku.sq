@@ -84,3 +84,37 @@ DELETE FROM checklistItem WHERE done = 1;
 
 deleteAllChecklist:
 DELETE FROM checklistItem;
+
+CREATE TABLE alarmItem (
+  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  hour INTEGER NOT NULL,
+  minute INTEGER NOT NULL,
+  repeat_mode TEXT NOT NULL,
+  vibrate INTEGER NOT NULL DEFAULT 1,
+  enabled INTEGER NOT NULL DEFAULT 1
+);
+
+selectAllAlarms:
+SELECT * FROM alarmItem ORDER BY hour ASC, minute ASC, id ASC;
+
+selectAlarmById:
+SELECT * FROM alarmItem WHERE id = ?;
+
+selectEnabledAlarms:
+SELECT * FROM alarmItem WHERE enabled = 1 ORDER BY hour ASC, minute ASC, id ASC;
+
+insertAlarm:
+INSERT INTO alarmItem(name, hour, minute, repeat_mode, vibrate, enabled)
+VALUES (?, ?, ?, ?, ?, ?);
+
+updateAlarm:
+UPDATE alarmItem
+SET name = ?, hour = ?, minute = ?, repeat_mode = ?, vibrate = ?, enabled = ?
+WHERE id = ?;
+
+setAlarmEnabled:
+UPDATE alarmItem SET enabled = ? WHERE id = ?;
+
+deleteAlarm:
+DELETE FROM alarmItem WHERE id = ?;

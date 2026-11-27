@@ -9,7 +9,7 @@ sealed class YakuScreen(val title: String) {
     data object Contas : YakuScreen("Contas")
     data object Calculator : YakuScreen("Calculadora")
     data object Limpeza : YakuScreen("Limpeza de texto")
-    data object Timer : YakuScreen("Timer")
+    data object Relogio : YakuScreen("Relógio")
     data object Datas : YakuScreen("Datas")
     data object Checklist : YakuScreen("Checklist rápida")
     data object QrCode : YakuScreen("QR Code")

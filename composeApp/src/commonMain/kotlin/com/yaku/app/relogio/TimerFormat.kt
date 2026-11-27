@@ -1,4 +1,4 @@
-package com.yaku.app.timer
+package com.yaku.app.relogio
 
 fun formatDuration(totalMillis: Long): String {
     val safe = totalMillis.coerceAtLeast(0L)

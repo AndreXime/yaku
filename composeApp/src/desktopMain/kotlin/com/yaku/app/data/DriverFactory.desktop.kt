@@ -77,6 +77,24 @@ private fun migrateOrCreate(driver: SqlDriver) {
         )
     }
 
+    if (!tableExists(driver, "alarmItem")) {
+        driver.execute(
+            null,
+            """
+            CREATE TABLE alarmItem (
+              id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+              name TEXT NOT NULL,
+              hour INTEGER NOT NULL,
+              minute INTEGER NOT NULL,
+              repeat_mode TEXT NOT NULL,
+              vibrate INTEGER NOT NULL DEFAULT 1,
+              enabled INTEGER NOT NULL DEFAULT 1
+            )
+            """.trimIndent(),
+            0,
+        )
+    }
+
     if (currentVersion < schema.version) {
         writeUserVersion(driver, schema.version.toLong())
     }

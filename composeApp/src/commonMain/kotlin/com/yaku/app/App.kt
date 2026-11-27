@@ -48,7 +48,7 @@ import com.yaku.app.settings.SettingsScreen
 import com.yaku.app.qrcode.QrCodeScreen
 import com.yaku.app.theme.YakuContentMaxWidth
 import com.yaku.app.theme.YakuTheme
-import com.yaku.app.timer.TimerScreen
+import com.yaku.app.relogio.RelogioScreen
 import com.yaku.app.ui.LocalNavigateHome
 import com.yaku.app.ui.YakuBackHandler
 import com.yaku.app.ui.YakuMotion
@@ -159,7 +159,10 @@ fun App(
                                 YakuScreen.Contas -> ContasScreen(modifier = Modifier.fillMaxSize())
                                 YakuScreen.Calculator -> CalculatorScreen(modifier = Modifier.fillMaxSize())
                                 YakuScreen.Limpeza -> LimpezaScreen(modifier = Modifier.fillMaxSize())
-                                YakuScreen.Timer -> TimerScreen(modifier = Modifier.fillMaxSize())
+                                YakuScreen.Relogio -> RelogioScreen(
+                                    database = database,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
                                 YakuScreen.Datas -> DatasScreen(modifier = Modifier.fillMaxSize())
                                 YakuScreen.Checklist -> ChecklistScreen(
                                     database = database,

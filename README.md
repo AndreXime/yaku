@@ -11,7 +11,7 @@ Hub Kotlin Multiplatform (Compose) para Android e Desktop, com mini apps do dia 
 - **Contas** — porcentagem e juros
 - **Calculadora** — básica com faixa científica
 - **Limpeza de texto** — espaços, acentos, maiúsculas
-- **Timer** — cronômetro e countdown
+- **Relógio** — alarme (Android), cronômetro e timer
 - **Datas** — diferença e soma de dias
 - **Checklist rápida** — lista local persistida
 - **QR Code** — gerar e salvar PNG

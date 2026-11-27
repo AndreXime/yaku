@@ -24,7 +24,9 @@ object AndroidAppContext {
         }
     }
 
+    fun currentActivity(): ComponentActivity? = activityRef?.get()
+
     fun requireActivity(): ComponentActivity =
-        activityRef?.get()
+        currentActivity()
             ?: error("Activity do Yaku não está disponível para o picker")
 }

@@ -16,7 +16,7 @@ fun hubVisibilityKey(screen: YakuScreen): String? =
         YakuScreen.Contas -> "contas"
         YakuScreen.Calculator -> "calculator"
         YakuScreen.Limpeza -> "limpeza"
-        YakuScreen.Timer -> "timer"
+        YakuScreen.Relogio -> "timer"
         YakuScreen.Datas -> "datas"
         YakuScreen.Checklist -> "checklist"
         YakuScreen.QrCode -> "qrcode"
