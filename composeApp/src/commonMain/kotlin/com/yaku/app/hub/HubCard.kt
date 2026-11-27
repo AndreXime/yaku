@@ -7,6 +7,7 @@ import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.ColorLens
+import androidx.compose.material.icons.filled.Dialpad
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.PictureAsPdf
@@ -55,6 +56,12 @@ val hubCards = listOf(
         description = "Porcentagem e juros.",
         destination = YakuScreen.Contas,
         icon = Icons.Filled.Calculate,
+    ),
+    HubCard(
+        title = "Calculadora",
+        description = "Básica e científica.",
+        destination = YakuScreen.Calculator,
+        icon = Icons.Filled.Dialpad,
     ),
     HubCard(
         title = "Limpeza de texto",

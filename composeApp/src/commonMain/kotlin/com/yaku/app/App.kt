@@ -25,10 +25,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.unit.dp
+import com.yaku.app.calculadora.CalculatorScreen
 import com.yaku.app.catalog.CatalogScreen
 import com.yaku.app.checklist.ChecklistScreen
 import com.yaku.app.contas.ContasScreen
@@ -51,9 +50,9 @@ import com.yaku.app.theme.YakuContentMaxWidth
 import com.yaku.app.theme.YakuTheme
 import com.yaku.app.timer.TimerScreen
 import com.yaku.app.ui.LocalNavigateHome
+import com.yaku.app.ui.YakuBackHandler
 import com.yaku.app.ui.YakuMotion
 
-@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun App(
     database: YakuDatabase,
@@ -82,7 +81,7 @@ fun App(
             immersivePdf = false
             screen = YakuScreen.Home
         }
-        BackHandler(enabled = showBack, onBack = onBack)
+        YakuBackHandler(enabled = showBack, onBack = onBack)
         Scaffold(
             modifier = modifier.fillMaxSize(),
             containerColor = MaterialTheme.colorScheme.background,
@@ -158,6 +157,7 @@ fun App(
                                     modifier = Modifier.fillMaxSize(),
                                 )
                                 YakuScreen.Contas -> ContasScreen(modifier = Modifier.fillMaxSize())
+                                YakuScreen.Calculator -> CalculatorScreen(modifier = Modifier.fillMaxSize())
                                 YakuScreen.Limpeza -> LimpezaScreen(modifier = Modifier.fillMaxSize())
                                 YakuScreen.Timer -> TimerScreen(modifier = Modifier.fillMaxSize())
                                 YakuScreen.Datas -> DatasScreen(modifier = Modifier.fillMaxSize())

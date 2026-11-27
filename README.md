@@ -9,6 +9,7 @@ Hub Kotlin Multiplatform (Compose) para Android e Desktop, com mini apps do dia 
 - **Gerador de senhas** — tamanho e charset configuráveis, com cópia
 - **Conversor** — unidades, moedas e bases numéricas
 - **Contas** — porcentagem e juros
+- **Calculadora** — básica com faixa científica
 - **Limpeza de texto** — espaços, acentos, maiúsculas
 - **Timer** — cronômetro e countdown
 - **Datas** — diferença e soma de dias

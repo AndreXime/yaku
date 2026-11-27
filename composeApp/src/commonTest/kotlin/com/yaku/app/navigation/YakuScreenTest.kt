@@ -12,6 +12,7 @@ class YakuScreenTest {
         assertEquals("Gerador de senhas", YakuScreen.Passwords.title)
         assertEquals("Conversor", YakuScreen.Converter.title)
         assertEquals("Contas", YakuScreen.Contas.title)
+        assertEquals("Calculadora", YakuScreen.Calculator.title)
         assertEquals("Limpeza de texto", YakuScreen.Limpeza.title)
         assertEquals("Timer", YakuScreen.Timer.title)
         assertEquals("Datas", YakuScreen.Datas.title)

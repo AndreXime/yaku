@@ -7,6 +7,7 @@ sealed class YakuScreen(val title: String) {
     data object Passwords : YakuScreen("Gerador de senhas")
     data object Converter : YakuScreen("Conversor")
     data object Contas : YakuScreen("Contas")
+    data object Calculator : YakuScreen("Calculadora")
     data object Limpeza : YakuScreen("Limpeza de texto")
     data object Timer : YakuScreen("Timer")
     data object Datas : YakuScreen("Datas")
