@@ -13,10 +13,15 @@ kotlin {
     androidTarget {
         compilerOptions {
             jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+            freeCompilerArgs.add("-Xexpect-actual-classes")
         }
     }
 
-    jvm("desktop")
+    jvm("desktop") {
+        compilerOptions {
+            freeCompilerArgs.add("-Xexpect-actual-classes")
+        }
+    }
 
     sourceSets {
         commonMain.dependencies {
@@ -28,7 +33,7 @@ kotlin {
             implementation(compose.components.uiToolingPreview)
             implementation(libs.compose.material.icons.core)
             implementation(libs.compose.material.icons.extended)
-            implementation(libs.compose.ui.backhandler)
+            implementation(libs.compose.navigationevent)
             implementation(libs.ktor.client.core)
             implementation(libs.ktor.client.content.negotiation)
             implementation(libs.ktor.serialization.kotlinx.json)

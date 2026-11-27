@@ -31,9 +31,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.yaku.app.platform.rememberCopyTextToClipboard
@@ -48,14 +46,14 @@ import com.yaku.app.ui.WashiListRow
 import com.yaku.app.ui.WashiPanel
 import com.yaku.app.ui.WashiSheetHeader
 import com.yaku.app.ui.WashiTextButton
+import com.yaku.app.ui.YakuBackHandler
 import kotlin.math.roundToInt
 
-@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun CoresScreen(modifier: Modifier = Modifier) {
     var selected by remember { mutableStateOf<CoresCategory?>(null) }
     var currentHex by remember { mutableStateOf(loadColorHex()) }
-    BackHandler(enabled = selected != null) {
+    YakuBackHandler(enabled = selected != null) {
         selected = null
     }
 

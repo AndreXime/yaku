@@ -24,15 +24,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.unit.dp
 import com.yaku.app.data.YakuDatabase
 import com.yaku.app.ui.VerticalScrollContainer
 import com.yaku.app.ui.WashiBackLink
 import com.yaku.app.ui.WashiIndexRow
 import com.yaku.app.ui.WashiSheetHeader
+import com.yaku.app.ui.YakuBackHandler
 
 private enum class CurrencyRateState {
     Loading,
@@ -40,7 +39,6 @@ private enum class CurrencyRateState {
     Error,
 }
 
-@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun ConverterScreen(
     database: YakuDatabase,
@@ -54,7 +52,7 @@ fun ConverterScreen(
     DisposableEffect(Unit) {
         onDispose { exchangeClient.close() }
     }
-    BackHandler(enabled = selected != null) {
+    YakuBackHandler(enabled = selected != null) {
         selected = null
     }
 
