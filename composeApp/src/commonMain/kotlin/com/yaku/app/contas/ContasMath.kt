@@ -14,18 +14,32 @@ fun percentChange(initial: Double, finalValue: Double): Double? {
     return (finalValue - initial) / initial * 100.0
 }
 
-data class DiscountResult(
-    val discountAmount: Double,
-    val finalPrice: Double,
-)
+fun percentIncrease(initial: Double, finalValue: Double): Double? {
+    if (initial == 0.0) return null
+    return (finalValue - initial) / initial * 100.0
+}
 
-fun applyDiscount(originalPrice: Double, discountPercent: Double): DiscountResult? {
-    if (originalPrice < 0.0 || discountPercent < 0.0) return null
-    val discountAmount = originalPrice * discountPercent / 100.0
-    return DiscountResult(
-        discountAmount = discountAmount,
-        finalPrice = originalPrice - discountAmount,
-    )
+fun percentDecrease(initial: Double, finalValue: Double): Double? {
+    if (initial == 0.0) return null
+    return (initial - finalValue) / initial * 100.0
+}
+
+fun applyPercentIncrease(value: Double, percent: Double): Double =
+    value * (1.0 + percent / 100.0)
+
+fun applyPercentDecrease(value: Double, percent: Double): Double =
+    value * (1.0 - percent / 100.0)
+
+fun initialBeforeIncrease(finalValue: Double, percent: Double): Double? {
+    val factor = 1.0 + percent / 100.0
+    if (factor == 0.0) return null
+    return finalValue / factor
+}
+
+fun initialBeforeDecrease(finalValue: Double, percent: Double): Double? {
+    val factor = 1.0 - percent / 100.0
+    if (factor == 0.0) return null
+    return finalValue / factor
 }
 
 data class InvestmentResult(

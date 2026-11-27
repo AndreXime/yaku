@@ -30,12 +30,20 @@ class ContasMathTest {
     }
 
     @Test
-    fun applyDiscount_basic_and_negative() {
-        val result = assertNotNull(applyDiscount(200.0, 10.0))
-        assertClose(20.0, result.discountAmount)
-        assertClose(180.0, result.finalPrice)
-        assertNull(applyDiscount(-1.0, 10.0))
-        assertNull(applyDiscount(100.0, -5.0))
+    fun percentIncreaseAndDecrease() {
+        assertClose(50.0, percentIncrease(100.0, 150.0)!!)
+        assertClose(20.0, percentDecrease(100.0, 80.0)!!)
+        assertNull(percentIncrease(0.0, 10.0))
+        assertNull(percentDecrease(0.0, 10.0))
+    }
+
+    @Test
+    fun applyAndReversePercentChange() {
+        assertClose(110.0, applyPercentIncrease(100.0, 10.0))
+        assertClose(90.0, applyPercentDecrease(100.0, 10.0))
+        assertClose(100.0, initialBeforeIncrease(110.0, 10.0)!!)
+        assertClose(100.0, initialBeforeDecrease(90.0, 10.0)!!)
+        assertNull(initialBeforeDecrease(90.0, 100.0))
     }
 
     @Test

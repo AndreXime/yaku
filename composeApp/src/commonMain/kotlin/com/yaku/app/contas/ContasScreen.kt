@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -15,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
@@ -26,14 +28,7 @@ import kotlin.math.round
 
 private enum class ContasSection {
     Percentage,
-    Discount,
     Investment,
-}
-
-private enum class PercentageMode {
-    Of,
-    WhatPercent,
-    Change,
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -48,7 +43,7 @@ fun ContasScreen(modifier: Modifier = Modifier) {
     ) {
         WashiSheetHeader(
             title = "Contas",
-            subtitle = "Porcentagem, desconto e juros",
+            subtitle = "Porcentagem e juros",
         )
 
         FlowRow(
@@ -68,7 +63,6 @@ fun ContasScreen(modifier: Modifier = Modifier) {
 
         when (section) {
             ContasSection.Percentage -> PercentageSection()
-            ContasSection.Discount -> DiscountSection()
             ContasSection.Investment -> InvestmentSection()
         }
     }
@@ -77,110 +71,282 @@ fun ContasScreen(modifier: Modifier = Modifier) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PercentageSection() {
-    var mode by remember { mutableStateOf(PercentageMode.Of) }
-    var firstInput by remember { mutableStateOf("") }
-    var secondInput by remember { mutableStateOf("") }
+    var percentOfPercent by remember { mutableStateOf("") }
+    var percentOfValue by remember { mutableStateOf("") }
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    var whatPart by remember { mutableStateOf("") }
+    var whatWhole by remember { mutableStateOf("") }
+
+    var increaseFrom by remember { mutableStateOf("") }
+    var increaseTo by remember { mutableStateOf("") }
+
+    var decreaseFrom by remember { mutableStateOf("") }
+    var decreaseTo by remember { mutableStateOf("") }
+
+    var growValue by remember { mutableStateOf("") }
+    var growPercent by remember { mutableStateOf("") }
+
+    var shrinkValue by remember { mutableStateOf("") }
+    var shrinkPercent by remember { mutableStateOf("") }
+
+    var reverseUpPercent by remember { mutableStateOf("") }
+    var reverseUpFinal by remember { mutableStateOf("") }
+
+    var reverseDownPercent by remember { mutableStateOf("") }
+    var reverseDownFinal by remember { mutableStateOf("") }
+
+    Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
         Text(
             text = "Porcentagem",
             style = MaterialTheme.typography.titleMedium,
         )
+
+        PhraseBlock(
+            result = twoNumberResult(percentOfPercent, percentOfValue) { percent, value ->
+                formatNumber(percentOf(percent, value))
+            },
+        ) {
+            PhraseText("Quanto é")
+            InlineNumberField(
+                value = percentOfPercent,
+                onValueChange = { percentOfPercent = it },
+                placeholder = "porcentagem",
+            )
+            PhraseText("%")
+            PhraseText("de")
+            InlineNumberField(
+                value = percentOfValue,
+                onValueChange = { percentOfValue = it },
+                placeholder = "valor",
+            )
+            PhraseText("?")
+        }
+
+        WashiHairline()
+
+        PhraseBlock(
+            result = twoNumberResult(whatPart, whatWhole) { part, whole ->
+                val value = whatPercent(part, whole) ?: return@twoNumberResult null
+                "${formatNumber(value)}%"
+            },
+        ) {
+            PhraseText("O valor")
+            InlineNumberField(
+                value = whatPart,
+                onValueChange = { whatPart = it },
+                placeholder = "valor",
+            )
+            PhraseText("é qual porcentagem de")
+            InlineNumberField(
+                value = whatWhole,
+                onValueChange = { whatWhole = it },
+                placeholder = "valor",
+            )
+            PhraseText("?")
+        }
+
+        WashiHairline()
+
+        PhraseBlock(
+            result = twoNumberResult(increaseFrom, increaseTo) { from, to ->
+                val value = percentIncrease(from, to) ?: return@twoNumberResult null
+                "${formatNumber(value)}%"
+            },
+        ) {
+            PhraseText("Um valor de")
+            InlineNumberField(
+                value = increaseFrom,
+                onValueChange = { increaseFrom = it },
+                placeholder = "valor",
+            )
+            PhraseText("que AUMENTOU para")
+            InlineNumberField(
+                value = increaseTo,
+                onValueChange = { increaseTo = it },
+                placeholder = "valor",
+            )
+            PhraseText("Qual foi o aumento percentual?")
+        }
+
+        WashiHairline()
+
+        PhraseBlock(
+            result = twoNumberResult(decreaseFrom, decreaseTo) { from, to ->
+                val value = percentDecrease(from, to) ?: return@twoNumberResult null
+                "${formatNumber(value)}%"
+            },
+        ) {
+            PhraseText("Um valor de")
+            InlineNumberField(
+                value = decreaseFrom,
+                onValueChange = { decreaseFrom = it },
+                placeholder = "valor",
+            )
+            PhraseText("que DIMINUIU para")
+            InlineNumberField(
+                value = decreaseTo,
+                onValueChange = { decreaseTo = it },
+                placeholder = "valor",
+            )
+            PhraseText("Qual foi a diminuição percentual?")
+        }
+
+        WashiHairline()
+
+        PhraseBlock(
+            result = twoNumberResult(growValue, growPercent) { value, percent ->
+                formatNumber(applyPercentIncrease(value, percent))
+            },
+        ) {
+            PhraseText("Tenho um valor de")
+            InlineNumberField(
+                value = growValue,
+                onValueChange = { growValue = it },
+                placeholder = "valor",
+            )
+            PhraseText("e quero AUMENTAR")
+            InlineNumberField(
+                value = growPercent,
+                onValueChange = { growPercent = it },
+                placeholder = "porcentagem",
+            )
+            PhraseText("%")
+            PhraseText("Qual é o resultado?")
+        }
+
+        WashiHairline()
+
+        PhraseBlock(
+            result = twoNumberResult(shrinkValue, shrinkPercent) { value, percent ->
+                formatNumber(applyPercentDecrease(value, percent))
+            },
+        ) {
+            PhraseText("Tenho um valor de")
+            InlineNumberField(
+                value = shrinkValue,
+                onValueChange = { shrinkValue = it },
+                placeholder = "valor",
+            )
+            PhraseText("e quero DIMINUIR")
+            InlineNumberField(
+                value = shrinkPercent,
+                onValueChange = { shrinkPercent = it },
+                placeholder = "porcentagem",
+            )
+            PhraseText("%")
+            PhraseText("Qual é o resultado?")
+        }
+
+        WashiHairline()
+
+        PhraseBlock(
+            result = twoNumberResult(reverseUpPercent, reverseUpFinal) { percent, finalValue ->
+                val value = initialBeforeIncrease(finalValue, percent)
+                    ?: return@twoNumberResult null
+                formatNumber(value)
+            },
+        ) {
+            PhraseText("Tenho um valor inicial que AUMENTOU em")
+            InlineNumberField(
+                value = reverseUpPercent,
+                onValueChange = { reverseUpPercent = it },
+                placeholder = "porcentagem",
+            )
+            PhraseText("%")
+            PhraseText("e passou para")
+            InlineNumberField(
+                value = reverseUpFinal,
+                onValueChange = { reverseUpFinal = it },
+                placeholder = "valor",
+            )
+            PhraseText("Qual é o valor inicial?")
+        }
+
+        WashiHairline()
+
+        PhraseBlock(
+            result = twoNumberResult(reverseDownPercent, reverseDownFinal) { percent, finalValue ->
+                val value = initialBeforeDecrease(finalValue, percent)
+                    ?: return@twoNumberResult null
+                formatNumber(value)
+            },
+        ) {
+            PhraseText("Tenho um valor inicial que DIMINUIU em")
+            InlineNumberField(
+                value = reverseDownPercent,
+                onValueChange = { reverseDownPercent = it },
+                placeholder = "porcentagem",
+            )
+            PhraseText("%")
+            PhraseText("e passou para")
+            InlineNumberField(
+                value = reverseDownFinal,
+                onValueChange = { reverseDownFinal = it },
+                placeholder = "valor",
+            )
+            PhraseText("Qual é o valor inicial?")
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PhraseBlock(
+    result: String,
+    content: @Composable () -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
-            PercentageMode.entries.forEach { item ->
-                WashiFilterChip(
-                    selected = mode == item,
-                    onClick = {
-                        mode = item
-                        firstInput = ""
-                        secondInput = ""
-                    },
-                    label = item.label(),
-                )
-            }
+            content()
         }
-        OutlinedTextField(
-            value = firstInput,
-            onValueChange = { firstInput = it },
-            label = { Text(mode.firstLabel()) },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-        )
-        OutlinedTextField(
-            value = secondInput,
-            onValueChange = { secondInput = it },
-            label = { Text(mode.secondLabel()) },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-        )
         Text(
-            text = percentageResultText(mode, firstInput, secondInput),
-            style = MaterialTheme.typography.headlineSmall.copy(
+            text = result,
+            style = MaterialTheme.typography.titleMedium.copy(
                 fontFamily = FontFamily.Monospace,
             ),
-            color = MaterialTheme.colorScheme.onSurface,
+            color = if (result == "Preencha os campos" || result == "Valores inválidos") {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            } else {
+                MaterialTheme.colorScheme.onSurface
+            },
         )
     }
 }
 
 @Composable
-private fun DiscountSection() {
-    var originalInput by remember { mutableStateOf("") }
-    var percentInput by remember { mutableStateOf("") }
+private fun PhraseText(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onBackground,
+    )
+}
 
-    val original = originalInput.toDoubleOrNull()
-    val percent = percentInput.toDoubleOrNull()
-    val result = if (original != null && percent != null) {
-        applyDiscount(original, percent)
-    } else {
-        null
-    }
-
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(
-            text = "Desconto",
-            style = MaterialTheme.typography.titleMedium,
-        )
-        OutlinedTextField(
-            value = originalInput,
-            onValueChange = { originalInput = it },
-            label = { Text("Preço original") },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-        )
-        OutlinedTextField(
-            value = percentInput,
-            onValueChange = { percentInput = it },
-            label = { Text("Desconto (%)") },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-        )
-        when {
-            originalInput.isBlank() || percentInput.isBlank() -> {
-                MutedResult("Preencha os campos")
-            }
-            result == null -> {
-                MutedResult("Valores inválidos")
-            }
-            else -> {
-                Text(
-                    text = "Desconto: R$ ${result.discountAmount.formatMoney()}",
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontFamily = FontFamily.Monospace,
-                    ),
-                )
-                Text(
-                    text = "Preço final: R$ ${result.finalPrice.formatMoney()}",
-                    style = MaterialTheme.typography.headlineSmall.copy(
-                        fontFamily = FontFamily.Monospace,
-                    ),
-                )
-            }
-        }
-    }
+@Composable
+private fun InlineNumberField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        placeholder = {
+            Text(
+                text = placeholder,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        },
+        modifier = Modifier.width(120.dp),
+        singleLine = true,
+        textStyle = MaterialTheme.typography.bodyLarge.copy(
+            fontFamily = FontFamily.Monospace,
+        ),
+    )
 }
 
 @Composable
@@ -275,10 +441,10 @@ private fun MutedResult(text: String) {
     )
 }
 
-private fun percentageResultText(
-    mode: PercentageMode,
+private fun twoNumberResult(
     firstInput: String,
     secondInput: String,
+    compute: (Double, Double) -> String?,
 ): String {
     if (firstInput.isBlank() || secondInput.isBlank()) {
         return "Preencha os campos"
@@ -288,56 +454,19 @@ private fun percentageResultText(
     if (first == null || second == null) {
         return "Valores inválidos"
     }
-    return when (mode) {
-        PercentageMode.Of -> {
-            val value = percentOf(first, second)
-            "Resultado: ${value.formatMoney()}"
-        }
-        PercentageMode.WhatPercent -> {
-            val value = whatPercent(first, second) ?: return "Divisão por zero"
-            "${value.formatPercent()}%"
-        }
-        PercentageMode.Change -> {
-            val value = percentChange(first, second) ?: return "Valor inicial inválido"
-            "Variação: ${value.formatPercent()}%"
-        }
-    }
+    return compute(first, second) ?: "Valores inválidos"
 }
 
 private fun ContasSection.label(): String = when (this) {
     ContasSection.Percentage -> "Porcentagem"
-    ContasSection.Discount -> "Desconto"
     ContasSection.Investment -> "Investimento"
 }
 
-private fun PercentageMode.label(): String = when (this) {
-    PercentageMode.Of -> "X% de Y"
-    PercentageMode.WhatPercent -> "Quanto %"
-    PercentageMode.Change -> "Variação"
-}
-
-private fun PercentageMode.firstLabel(): String = when (this) {
-    PercentageMode.Of -> "Porcentagem (%)"
-    PercentageMode.WhatPercent -> "Parte"
-    PercentageMode.Change -> "Valor inicial"
-}
-
-private fun PercentageMode.secondLabel(): String = when (this) {
-    PercentageMode.Of -> "Valor"
-    PercentageMode.WhatPercent -> "Total"
-    PercentageMode.Change -> "Valor final"
-}
-
-private fun Double.formatMoney(): String {
-    val cents = round(this * 100.0).toLong()
+private fun formatNumber(value: Double): String {
+    val cents = round(value * 100.0).toLong()
     val whole = cents / 100
-    val fraction = (cents % 100).toString().padStart(2, '0')
+    val fraction = kotlin.math.abs(cents % 100).toString().padStart(2, '0')
     return "$whole,$fraction"
 }
 
-private fun Double.formatPercent(): String {
-    val cents = round(this * 100.0).toLong()
-    val whole = cents / 100
-    val fraction = (cents % 100).toString().padStart(2, '0')
-    return "$whole,$fraction"
-}
+private fun Double.formatMoney(): String = formatNumber(this)

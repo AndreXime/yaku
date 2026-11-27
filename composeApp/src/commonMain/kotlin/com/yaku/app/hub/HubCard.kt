@@ -52,7 +52,7 @@ val hubCards = listOf(
     ),
     HubCard(
         title = "Contas",
-        description = "Porcentagem, desconto e juros.",
+        description = "Porcentagem e juros.",
         destination = YakuScreen.Contas,
         icon = Icons.Filled.Calculate,
     ),
