@@ -51,8 +51,15 @@ fun WashiSheetHeader(
     title: String,
     subtitle: String? = null,
     modifier: Modifier = Modifier,
+    backLabel: String? = "Voltar para início",
+    onBack: (() -> Unit)? = null,
 ) {
+    val navigateBack = onBack ?: LocalNavigateHome.current
     Column(modifier = modifier.fillMaxWidth()) {
+        if (backLabel != null && navigateBack != null) {
+            WashiBackLink(label = backLabel, onClick = navigateBack)
+            Spacer(modifier = Modifier.height(4.dp))
+        }
         Text(
             text = title,
             style = MaterialTheme.typography.headlineMedium,

@@ -27,6 +27,7 @@ import com.yaku.app.hub.setHubCardVisible
 import com.yaku.app.hub.toggleableHubCards
 import com.yaku.app.theme.YakuLacquer
 import com.yaku.app.ui.VerticalScrollContainer
+import com.yaku.app.ui.WashiBackLink
 import com.yaku.app.ui.WashiHairline
 import com.yaku.app.ui.WashiPrimaryButton
 import com.yaku.app.ui.WashiSheetHeader
@@ -52,6 +53,7 @@ fun SettingsScreen(
         contentPadding = PaddingValues(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        WashiBackLink()
         Text(
             text = "役",
             style = MaterialTheme.typography.displayLarge,
@@ -61,6 +63,7 @@ fun SettingsScreen(
         WashiSheetHeader(
             title = "Yaku",
             subtitle = "Versão 0.1.0",
+            backLabel = null,
         )
         Text(
             text = "Hub de mini apps para o dia a dia.",

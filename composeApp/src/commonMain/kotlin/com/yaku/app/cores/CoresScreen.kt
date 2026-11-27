@@ -40,6 +40,7 @@ import com.yaku.app.platform.rememberCopyTextToClipboard
 import com.yaku.app.ui.VerticalLazyContainer
 import com.yaku.app.ui.VerticalLazyGridContainer
 import com.yaku.app.ui.VerticalScrollContainer
+import com.yaku.app.ui.WashiBackLink
 import com.yaku.app.ui.WashiFilterChip
 import com.yaku.app.ui.WashiHairline
 import com.yaku.app.ui.WashiIndexRow
@@ -93,7 +94,9 @@ private fun CoresHub(
             },
             verticalArrangement = Arrangement.Top,
         ) {
-            if (!useGrid) {
+            if (useGrid) {
+                WashiBackLink()
+            } else {
                 WashiSheetHeader(
                     title = "Cores",
                     subtitle = "Picker, cartelas e nomes",
@@ -148,8 +151,12 @@ private fun CoresDetail(
                 contentPadding = PaddingValues(24.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                WashiTextButton(text = "Categorias", onClick = onBack, lacquer = false)
-                WashiSheetHeader(title = category.title, subtitle = category.description)
+                WashiSheetHeader(
+                    title = category.title,
+                    subtitle = category.description,
+                    backLabel = "Voltar para cores",
+                    onBack = onBack,
+                )
                 if (category == CoresCategory.Picker) {
                     PickerSection(
                         currentHex = currentHex,
@@ -170,8 +177,12 @@ private fun CoresDetail(
                     .padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                WashiTextButton(text = "Categorias", onClick = onBack, lacquer = false)
-                WashiSheetHeader(title = category.title, subtitle = category.description)
+                WashiSheetHeader(
+                    title = category.title,
+                    subtitle = category.description,
+                    backLabel = "Voltar para cores",
+                    onBack = onBack,
+                )
                 if (category == CoresCategory.Chart) {
                     ChartSection(
                         onColorChange = onColorChange,

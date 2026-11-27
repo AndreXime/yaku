@@ -8,26 +8,17 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -59,7 +50,7 @@ import com.yaku.app.qrcode.QrCodeScreen
 import com.yaku.app.theme.YakuContentMaxWidth
 import com.yaku.app.theme.YakuTheme
 import com.yaku.app.timer.TimerScreen
-import com.yaku.app.ui.WashiHairline
+import com.yaku.app.ui.LocalNavigateHome
 import com.yaku.app.ui.YakuMotion
 
 @OptIn(ExperimentalComposeUiApi::class)
@@ -67,11 +58,7 @@ import com.yaku.app.ui.YakuMotion
 fun App(
     database: YakuDatabase,
     modifier: Modifier = Modifier,
-    titleBar: (@Composable (
-        screenTitle: String,
-        showBack: Boolean,
-        onBack: () -> Unit,
-    ) -> Unit)? = null,
+    titleBar: (@Composable (screenTitle: String) -> Unit)? = null,
 ) {
     YakuTheme {
         var screen: YakuScreen by remember {
@@ -105,43 +92,10 @@ fun App(
                 WindowInsets.safeDrawing
             },
             topBar = {
-                if (immersivePdf) {
-                    if (titleBar != null) {
-                        titleBar("", true, onBack)
-                    }
-                } else if (titleBar != null) {
-                    titleBar(screen.title, showBack, onBack)
-                } else {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .windowInsetsPadding(WindowInsets.statusBars),
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 52.dp)
-                                .padding(horizontal = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            if (showBack) {
-                                IconButton(onClick = onBack) {
-                                    Icon(
-                                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                        contentDescription = "Voltar",
-                                        tint = MaterialTheme.colorScheme.onBackground,
-                                    )
-                                }
-                            }
-                            Text(
-                                text = screen.title,
-                                style = MaterialTheme.typography.titleLarge,
-                                color = MaterialTheme.colorScheme.onBackground,
-                                modifier = Modifier.padding(start = if (showBack) 0.dp else 12.dp),
-                            )
-                        }
-                        WashiHairline()
-                    }
+                when {
+                    titleBar == null -> Unit
+                    immersivePdf -> titleBar("")
+                    else -> titleBar(screen.title)
                 }
             },
         ) { innerPadding ->
@@ -150,75 +104,79 @@ fun App(
                 .then(
                     if (immersivePdf) Modifier else Modifier.padding(innerPadding),
                 )
-            AnimatedContent(
-                targetState = screen,
-                transitionSpec = {
-                    (
-                        fadeIn(animationSpec = tween(YakuMotion.ScreenMillis)) +
-                            slideInHorizontally(animationSpec = tween(YakuMotion.ScreenMillis)) { it / 24 }
-                        ).togetherWith(
-                        fadeOut(animationSpec = tween(YakuMotion.ScreenMillis)) +
-                            slideOutHorizontally(animationSpec = tween(YakuMotion.ScreenMillis)) { -it / 24 },
-                    )
-                },
-                label = "screen",
-                modifier = contentModifier,
-                contentAlignment = Alignment.TopStart,
-            ) { target ->
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.TopCenter,
-                ) {
+            CompositionLocalProvider(
+                LocalNavigateHome provides if (showBack) onBack else null,
+            ) {
+                AnimatedContent(
+                    targetState = screen,
+                    transitionSpec = {
+                        (
+                            fadeIn(animationSpec = tween(YakuMotion.ScreenMillis)) +
+                                slideInHorizontally(animationSpec = tween(YakuMotion.ScreenMillis)) { it / 24 }
+                            ).togetherWith(
+                            fadeOut(animationSpec = tween(YakuMotion.ScreenMillis)) +
+                                slideOutHorizontally(animationSpec = tween(YakuMotion.ScreenMillis)) { -it / 24 },
+                        )
+                    },
+                    label = "screen",
+                    modifier = contentModifier,
+                    contentAlignment = Alignment.TopStart,
+                ) { target ->
                     Box(
-                        modifier = Modifier
-                            .then(
-                                if (immersivePdf) {
-                                    Modifier.fillMaxSize()
-                                } else {
-                                    Modifier
-                                        .widthIn(max = YakuContentMaxWidth)
-                                        .fillMaxWidth()
-                                        .fillMaxHeight()
-                                },
-                            ),
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.TopCenter,
                     ) {
-                        when (target) {
-                            YakuScreen.Home -> HomeScreen(
-                                onOpen = { screen = it },
-                                modifier = Modifier.fillMaxSize(),
-                            )
-                            YakuScreen.Expenses -> ExpensesScreen(
-                                database = database,
-                                modifier = Modifier.fillMaxSize(),
-                            )
-                            YakuScreen.Catalog -> CatalogScreen(
-                                database = database,
-                                modifier = Modifier.fillMaxSize(),
-                            )
-                            YakuScreen.Passwords -> PasswordsScreen(modifier = Modifier.fillMaxSize())
-                            YakuScreen.Converter -> ConverterScreen(
-                                database = database,
-                                modifier = Modifier.fillMaxSize(),
-                            )
-                            YakuScreen.Contas -> ContasScreen(modifier = Modifier.fillMaxSize())
-                            YakuScreen.Limpeza -> LimpezaScreen(modifier = Modifier.fillMaxSize())
-                            YakuScreen.Timer -> TimerScreen(modifier = Modifier.fillMaxSize())
-                            YakuScreen.Datas -> DatasScreen(modifier = Modifier.fillMaxSize())
-                            YakuScreen.Checklist -> ChecklistScreen(
-                                database = database,
-                                modifier = Modifier.fillMaxSize(),
-                            )
-                            YakuScreen.QrCode -> QrCodeScreen(modifier = Modifier.fillMaxSize())
-                            YakuScreen.Cores -> CoresScreen(modifier = Modifier.fillMaxSize())
-                            YakuScreen.Imagens -> ImagensScreen(modifier = Modifier.fillMaxSize())
-                            YakuScreen.Pdf -> PdfScreen(
-                                modifier = Modifier.fillMaxSize(),
-                                onImmersiveChange = { immersivePdf = it },
-                            )
-                            YakuScreen.Settings -> SettingsScreen(
-                                database = database,
-                                modifier = Modifier.fillMaxSize(),
-                            )
+                        Box(
+                            modifier = Modifier
+                                .then(
+                                    if (immersivePdf) {
+                                        Modifier.fillMaxSize()
+                                    } else {
+                                        Modifier
+                                            .widthIn(max = YakuContentMaxWidth)
+                                            .fillMaxWidth()
+                                            .fillMaxHeight()
+                                    },
+                                ),
+                        ) {
+                            when (target) {
+                                YakuScreen.Home -> HomeScreen(
+                                    onOpen = { screen = it },
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                                YakuScreen.Expenses -> ExpensesScreen(
+                                    database = database,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                                YakuScreen.Catalog -> CatalogScreen(
+                                    database = database,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                                YakuScreen.Passwords -> PasswordsScreen(modifier = Modifier.fillMaxSize())
+                                YakuScreen.Converter -> ConverterScreen(
+                                    database = database,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                                YakuScreen.Contas -> ContasScreen(modifier = Modifier.fillMaxSize())
+                                YakuScreen.Limpeza -> LimpezaScreen(modifier = Modifier.fillMaxSize())
+                                YakuScreen.Timer -> TimerScreen(modifier = Modifier.fillMaxSize())
+                                YakuScreen.Datas -> DatasScreen(modifier = Modifier.fillMaxSize())
+                                YakuScreen.Checklist -> ChecklistScreen(
+                                    database = database,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                                YakuScreen.QrCode -> QrCodeScreen(modifier = Modifier.fillMaxSize())
+                                YakuScreen.Cores -> CoresScreen(modifier = Modifier.fillMaxSize())
+                                YakuScreen.Imagens -> ImagensScreen(modifier = Modifier.fillMaxSize())
+                                YakuScreen.Pdf -> PdfScreen(
+                                    modifier = Modifier.fillMaxSize(),
+                                    onImmersiveChange = { immersivePdf = it },
+                                )
+                                YakuScreen.Settings -> SettingsScreen(
+                                    database = database,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                            }
                         }
                     }
                 }

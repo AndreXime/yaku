@@ -30,9 +30,9 @@ import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.unit.dp
 import com.yaku.app.data.YakuDatabase
 import com.yaku.app.ui.VerticalScrollContainer
+import com.yaku.app.ui.WashiBackLink
 import com.yaku.app.ui.WashiIndexRow
 import com.yaku.app.ui.WashiSheetHeader
-import com.yaku.app.ui.WashiTextButton
 
 private enum class CurrencyRateState {
     Loading,
@@ -89,7 +89,9 @@ private fun ConverterHub(
             },
             verticalArrangement = Arrangement.Top,
         ) {
-            if (!useGrid) {
+            if (useGrid) {
+                WashiBackLink()
+            } else {
                 WashiSheetHeader(
                     title = "Conversor",
                     subtitle = "Unidades, moeda e bases",
@@ -141,14 +143,11 @@ private fun ConverterDetail(
         contentPadding = PaddingValues(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        WashiTextButton(
-            text = "Categorias",
-            onClick = onBack,
-            lacquer = false,
-        )
         WashiSheetHeader(
             title = category.title,
             subtitle = category.description,
+            backLabel = "Voltar para conversor",
+            onBack = onBack,
         )
         when (category) {
             ConverterCategory.Currency -> CurrencySection(repository = repository)

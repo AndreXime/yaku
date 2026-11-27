@@ -27,11 +27,9 @@ fun main() = application {
     ) {
         App(
             database = database,
-            titleBar = { screenTitle, showBack, onBack ->
+            titleBar = { screenTitle ->
                 YakuWindowTitleBar(
                     screenTitle = screenTitle,
-                    showBack = showBack,
-                    onBack = onBack,
                     windowState = windowState,
                     onClose = ::exitApplication,
                 )

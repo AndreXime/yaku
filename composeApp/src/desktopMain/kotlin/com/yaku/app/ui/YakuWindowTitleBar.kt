@@ -2,15 +2,14 @@ package com.yaku.app.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.window.WindowDraggableArea
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CropSquare
 import androidx.compose.material.icons.filled.FilterNone
@@ -32,49 +31,31 @@ import com.yaku.app.theme.YakuSumi
 @Composable
 fun WindowScope.YakuWindowTitleBar(
     screenTitle: String,
-    showBack: Boolean,
-    onBack: () -> Unit,
     windowState: WindowState,
     onClose: () -> Unit,
 ) {
+    val title = if (screenTitle.isNotBlank() && screenTitle != "Início") {
+        "Yaku · $screenTitle"
+    } else {
+        "Yaku"
+    }
     Column(modifier = Modifier.fillMaxWidth()) {
         WindowDraggableArea(modifier = Modifier.fillMaxWidth()) {
-            Row(
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp)
                     .background(MaterialTheme.colorScheme.background)
                     .padding(horizontal = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (showBack) {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Voltar",
-                            tint = YakuInk,
-                        )
-                    }
-                }
-
                 Text(
-                    text = "Yaku",
+                    text = title,
                     style = MaterialTheme.typography.titleMedium,
                     color = YakuInk,
-                    modifier = Modifier.padding(start = if (showBack) 4.dp else 12.dp),
+                    modifier = Modifier.align(Alignment.Center),
                 )
-                if (screenTitle.isNotBlank() && screenTitle != "Início") {
-                    Text(
-                        text = "· $screenTitle",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = YakuSumi,
-                        modifier = Modifier.padding(start = 6.dp),
-                    )
-                }
-
-                Spacer(modifier = Modifier.weight(1f))
-
                 Row(
+                    modifier = Modifier.align(Alignment.CenterEnd),
                     horizontalArrangement = Arrangement.spacedBy(0.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
