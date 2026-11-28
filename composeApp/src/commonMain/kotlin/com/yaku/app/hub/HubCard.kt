@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.AccessAlarm
+import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.VpnKey
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.yaku.app.navigation.YakuScreen
@@ -80,6 +81,12 @@ val hubCards = listOf(
         description = "Diferença e soma de dias.",
         destination = YakuScreen.Datas,
         icon = Icons.Filled.CalendarMonth,
+    ),
+    HubCard(
+        title = "Calendário",
+        description = "Feriados, datas e anotações.",
+        destination = YakuScreen.Calendario,
+        icon = Icons.Filled.Event,
     ),
     HubCard(
         title = "Checklist rápida",

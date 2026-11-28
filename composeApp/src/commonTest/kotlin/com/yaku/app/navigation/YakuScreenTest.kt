@@ -16,6 +16,7 @@ class YakuScreenTest {
         assertEquals("Limpeza de texto", YakuScreen.Limpeza.title)
         assertEquals("Relógio", YakuScreen.Relogio.title)
         assertEquals("Datas", YakuScreen.Datas.title)
+        assertEquals("Calendário", YakuScreen.Calendario.title)
         assertEquals("Checklist rápida", YakuScreen.Checklist.title)
         assertEquals("QR Code", YakuScreen.QrCode.title)
         assertEquals("Cores", YakuScreen.Cores.title)

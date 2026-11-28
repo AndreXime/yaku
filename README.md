@@ -13,6 +13,7 @@ Hub Kotlin Multiplatform (Compose) para Android e Desktop, com mini apps do dia 
 - **Limpeza de texto** — espaços, acentos, maiúsculas
 - **Relógio** — alarme (Android), cronômetro e timer
 - **Datas** — diferença e soma de dias
+- **Calendário** — feriados, datas comemorativas e anotações com lembrete
 - **Checklist rápida** — lista local persistida
 - **QR Code** — gerar e salvar PNG
 - **Cores** — seletor, roda, cartelas e nomes HTML

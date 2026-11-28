@@ -95,6 +95,39 @@ private fun migrateOrCreate(driver: SqlDriver) {
         )
     }
 
+    if (!tableExists(driver, "holidayYearCache")) {
+        driver.execute(
+            null,
+            """
+            CREATE TABLE holidayYearCache (
+              year INTEGER NOT NULL PRIMARY KEY,
+              holidays_json TEXT NOT NULL,
+              fetched_at INTEGER NOT NULL
+            )
+            """.trimIndent(),
+            0,
+        )
+    }
+
+    if (!tableExists(driver, "calendarNote")) {
+        driver.execute(
+            null,
+            """
+            CREATE TABLE calendarNote (
+              id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+              title TEXT NOT NULL,
+              anchor_date TEXT NOT NULL,
+              recurrence TEXT NOT NULL,
+              all_day INTEGER NOT NULL DEFAULT 1,
+              hour INTEGER NOT NULL DEFAULT 9,
+              minute INTEGER NOT NULL DEFAULT 0,
+              notify INTEGER NOT NULL DEFAULT 1
+            )
+            """.trimIndent(),
+            0,
+        )
+    }
+
     if (currentVersion < schema.version) {
         writeUserVersion(driver, schema.version.toLong())
     }

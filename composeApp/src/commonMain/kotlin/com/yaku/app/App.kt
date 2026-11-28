@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.yaku.app.calculadora.CalculatorScreen
+import com.yaku.app.calendario.CalendarioScreen
 import com.yaku.app.catalog.CatalogScreen
 import com.yaku.app.checklist.ChecklistScreen
 import com.yaku.app.contas.ContasScreen
@@ -164,6 +165,10 @@ fun App(
                                     modifier = Modifier.fillMaxSize(),
                                 )
                                 YakuScreen.Datas -> DatasScreen(modifier = Modifier.fillMaxSize())
+                                YakuScreen.Calendario -> CalendarioScreen(
+                                    database = database,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
                                 YakuScreen.Checklist -> ChecklistScreen(
                                     database = database,
                                     modifier = Modifier.fillMaxSize(),
