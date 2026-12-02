@@ -23,6 +23,8 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,6 +40,7 @@ import com.yaku.app.data.YakuDatabase
 import com.yaku.app.datas.DatasScreen
 import com.yaku.app.expenses.ExpensesScreen
 import com.yaku.app.hub.HomeScreen
+import com.yaku.app.hub.yakuScreenFromTitle
 import com.yaku.app.imagens.ImagensScreen
 import com.yaku.app.limpeza.LimpezaScreen
 import com.yaku.app.navigation.YakuScreen
@@ -57,6 +60,11 @@ import com.yaku.app.ui.LocalNavigateHome
 import com.yaku.app.ui.YakuBackHandler
 import com.yaku.app.ui.YakuMotion
 
+private val YakuScreenSaver = Saver<YakuScreen, Any>(
+    save = { it.title },
+    restore = { yakuScreenFromTitle(it as String) },
+)
+
 @Composable
 fun App(
     database: YakuDatabase,
@@ -64,7 +72,7 @@ fun App(
     titleBar: (@Composable (screenTitle: String) -> Unit)? = null,
 ) {
     YakuTheme {
-        var screen: YakuScreen by remember {
+        var screen: YakuScreen by rememberSaveable(stateSaver = YakuScreenSaver) {
             mutableStateOf(if (hasInboundPdf()) YakuScreen.Pdf else YakuScreen.Home)
         }
         var immersivePdf by remember { mutableStateOf(false) }

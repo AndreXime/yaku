@@ -1,5 +1,8 @@
 package com.yaku.app.settings
 
+import com.yaku.app.calendario.NoteRecurrence
+import com.yaku.app.platform.isIsoDate
+import com.yaku.app.relogio.AlarmRepeatMode
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
@@ -34,6 +37,22 @@ fun validateBackup(backup: YakuBackup): String? {
     }
     backup.checklist.forEachIndexed { index, item ->
         if (item.body.isBlank()) return "Checklist #$index sem texto"
+    }
+    backup.alarms.forEachIndexed { index, item ->
+        if (item.hour !in 0..23 || item.minute !in 0..59) return "Alarme #$index com horário inválido"
+        if (AlarmRepeatMode.entries.none { it.storage == item.repeatMode }) {
+            return "Alarme #$index com repetição inválida"
+        }
+    }
+    backup.calendarNotes.forEachIndexed { index, item ->
+        if (item.title.isBlank()) return "Anotação do calendário #$index sem título"
+        if (!isIsoDate(item.anchorDateIso)) return "Anotação do calendário #$index com data inválida"
+        if (NoteRecurrence.entries.none { it.storage == item.recurrence }) {
+            return "Anotação do calendário #$index com recorrência inválida"
+        }
+        if (item.hour !in 0..23 || item.minute !in 0..59) {
+            return "Anotação do calendário #$index com horário inválido"
+        }
     }
     backup.quickNotes.forEachIndexed { index, item ->
         if (item.title.isBlank() && item.body.isBlank()) return "Nota #$index sem conteúdo"

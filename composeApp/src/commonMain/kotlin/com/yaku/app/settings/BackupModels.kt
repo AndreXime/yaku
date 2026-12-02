@@ -11,6 +11,30 @@ data class YakuBackup(
     val checklist: List<ChecklistBackupDto> = emptyList(),
     val quickNotes: List<QuickNoteBackupDto> = emptyList(),
     val workoutPlans: List<WorkoutPlanBackupDto> = emptyList(),
+    val alarms: List<AlarmBackupDto> = emptyList(),
+    val calendarNotes: List<CalendarNoteBackupDto> = emptyList(),
+    val hiddenHubKeys: List<String>? = null,
+)
+
+@Serializable
+data class AlarmBackupDto(
+    val name: String,
+    val hour: Int,
+    val minute: Int,
+    val repeatMode: String,
+    val vibrate: Boolean = true,
+    val enabled: Boolean = true,
+)
+
+@Serializable
+data class CalendarNoteBackupDto(
+    val title: String,
+    val anchorDateIso: String,
+    val recurrence: String,
+    val allDay: Boolean = true,
+    val hour: Int = 9,
+    val minute: Int = 0,
+    val notify: Boolean = true,
 )
 
 @Serializable
@@ -63,6 +87,8 @@ data class BackupSummary(
     val checklist: Int,
     val quickNotes: Int,
     val workoutPlans: Int,
+    val alarms: Int,
+    val calendarNotes: Int,
 )
 
 fun YakuBackup.summary(): BackupSummary =
@@ -72,7 +98,10 @@ fun YakuBackup.summary(): BackupSummary =
         checklist = checklist.size,
         quickNotes = quickNotes.size,
         workoutPlans = workoutPlans.size,
+        alarms = alarms.size,
+        calendarNotes = calendarNotes.size,
     )
 
 fun BackupSummary.describe(): String =
-    "$expenses gastos, $catalog catálogo, $checklist checklist, $quickNotes notas e $workoutPlans treinos"
+    "$expenses gastos, $catalog catálogo, $checklist checklist, $quickNotes notas, " +
+        "$workoutPlans treinos, $alarms alarmes e $calendarNotes anotações do calendário"

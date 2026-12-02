@@ -12,9 +12,6 @@ fun formatUtcDateTime(epochMillis: Long): String {
         "${pad(hour, 2)}:${pad(minute, 2)}:${pad(second, 2)}Z"
 }
 
-fun todayIsoDateUtc(nowMillis: Long = epochNowMillis()): String =
-    formatUtcDateTime(nowMillis).take(10)
-
 private fun pad(value: Int, width: Int): String = value.toString().padStart(width, '0')
 
 private fun floorDiv(a: Long, b: Long): Long {

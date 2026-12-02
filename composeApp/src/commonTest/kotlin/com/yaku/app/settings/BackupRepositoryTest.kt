@@ -6,10 +6,20 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class BackupRepositoryTest {
-    private fun repository(): BackupRepository {
+    private class FakeHubVisibilityStore(hidden: Set<String> = emptySet()) : HubVisibilityStore {
+        private val hiddenKeys = hidden.toMutableSet()
+
+        override fun isVisible(key: String): Boolean = key !in hiddenKeys
+
+        override fun setVisible(key: String, visible: Boolean) {
+            if (visible) hiddenKeys -= key else hiddenKeys += key
+        }
+    }
+
+    private fun repository(store: HubVisibilityStore = FakeHubVisibilityStore()): BackupRepository {
         val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
         YakuDatabase.Schema.create(driver)
-        return BackupRepository(YakuDatabase(driver))
+        return BackupRepository(YakuDatabase(driver), store)
     }
 
     private fun sampleBackup() = YakuBackup(
@@ -84,6 +94,59 @@ class BackupRepositoryTest {
         val target = repository()
         target.replaceWith(exported)
         assertEquals(backup.workoutPlans, target.exportBackup().workoutPlans)
+    }
+
+    @Test
+    fun alarmsCalendarNotesAndHubPreferencesSurviveRoundTrip() {
+        val source = repository(FakeHubVisibilityStore(hidden = setOf("pdf", "qrcode")))
+        val backup = sampleBackup().copy(
+            alarms = listOf(
+                AlarmBackupDto("Acordar", 6, 30, "weekdays", vibrate = true, enabled = true),
+                AlarmBackupDto("Remédio", 21, 0, "daily", vibrate = false, enabled = false),
+            ),
+            calendarNotes = listOf(
+                CalendarNoteBackupDto("Dentista", "2026-12-10", "once", allDay = false, hour = 14, minute = 30),
+                CalendarNoteBackupDto("Aniversário", "2026-12-25", "yearly"),
+            ),
+        )
+        source.mergeWith(backup)
+        val exported = source.exportBackup()
+
+        assertEquals(backup.alarms.sortedBy { it.hour }, exported.alarms)
+        assertEquals(backup.calendarNotes, exported.calendarNotes)
+        assertEquals(listOf("qrcode", "pdf").sorted(), exported.hiddenHubKeys.orEmpty().sorted())
+
+        val targetStore = FakeHubVisibilityStore()
+        val target = repository(targetStore)
+        target.replaceWith(exported)
+        val restored = target.exportBackup()
+        assertEquals(exported.alarms, restored.alarms)
+        assertEquals(exported.calendarNotes, restored.calendarNotes)
+        assertEquals(false, targetStore.isVisible("pdf"))
+        assertEquals(true, targetStore.isVisible("expenses"))
+    }
+
+    @Test
+    fun replaceKeepsHubPreferencesWhenBackupHasNone() {
+        val store = FakeHubVisibilityStore(hidden = setOf("pdf"))
+        val repository = repository(store)
+        repository.replaceWith(sampleBackup())
+        assertEquals(false, store.isVisible("pdf"))
+    }
+
+    @Test
+    fun replaceClearsAlarmsAndCalendarNotes() {
+        val repository = repository()
+        repository.mergeWith(
+            sampleBackup().copy(
+                alarms = listOf(AlarmBackupDto("Acordar", 6, 30, "daily")),
+                calendarNotes = listOf(CalendarNoteBackupDto("Dentista", "2026-12-10", "once")),
+            ),
+        )
+        repository.replaceWith(sampleBackup())
+        val exported = repository.exportBackup()
+        assertEquals(0, exported.alarms.size)
+        assertEquals(0, exported.calendarNotes.size)
     }
 
     @Test

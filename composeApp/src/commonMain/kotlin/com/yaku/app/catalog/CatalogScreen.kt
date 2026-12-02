@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -16,8 +17,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.yaku.app.data.YakuDatabase
 import com.yaku.app.ui.VerticalLazyContainer
@@ -35,12 +38,12 @@ fun CatalogScreen(
 ) {
     val repository = remember(database) { CatalogRepository(database) }
     var items by remember { mutableStateOf(repository.getAll()) }
-    var filter by remember { mutableStateOf<CatalogStatus?>(null) }
-    var title by remember { mutableStateOf("") }
-    var category by remember { mutableStateOf("") }
-    var status by remember { mutableStateOf(CatalogStatus.WantTo) }
-    var ratingDraft by remember { mutableStateOf("") }
-    var completingId by remember { mutableStateOf<Long?>(null) }
+    var filter by rememberSaveable { mutableStateOf<CatalogStatus?>(null) }
+    var title by rememberSaveable { mutableStateOf("") }
+    var category by rememberSaveable { mutableStateOf("") }
+    var status by rememberSaveable { mutableStateOf(CatalogStatus.WantTo) }
+    var ratingDraft by rememberSaveable { mutableStateOf("") }
+    var completingId by rememberSaveable { mutableStateOf<Long?>(null) }
 
     fun refresh() {
         items = repository.getAll()
@@ -109,13 +112,10 @@ fun CatalogScreen(
                 WashiPrimaryButton(
                     text = "Adicionar",
                     onClick = {
-                        val trimmedTitle = title.trim()
-                        if (trimmedTitle.isEmpty()) return@WashiPrimaryButton
-                        val trimmedCategory = category.trim().ifEmpty { "Geral" }
                         repository.add(
                             CatalogItem(
-                                title = trimmedTitle,
-                                category = trimmedCategory,
+                                title = title.trim(),
+                                category = category.trim().ifEmpty { "Geral" },
                                 status = status,
                             ),
                         )
@@ -123,6 +123,7 @@ fun CatalogScreen(
                         category = ""
                         refresh()
                     },
+                    enabled = title.isNotBlank(),
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -159,23 +160,28 @@ fun CatalogScreen(
                     )
                     if (item.status != CatalogStatus.Done) {
                         if (completingId == item.id) {
+                            val rating = ratingDraft.toIntOrNull()?.takeIf { it in 1..5 }
                             OutlinedTextField(
                                 value = ratingDraft,
                                 onValueChange = { ratingDraft = it.filter(Char::isDigit).take(1) },
-                                label = { Text("Nota 1-5") },
+                                label = { Text("Nota de 1 a 5") },
                                 modifier = Modifier.fillMaxWidth(),
                                 singleLine = true,
+                                isError = ratingDraft.isNotEmpty() && rating == null,
+                                supportingText = { Text("Informe um número de 1 a 5.") },
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             )
                             WashiPrimaryButton(
                                 text = "Confirmar finalização",
                                 onClick = {
-                                    val rating = ratingDraft.toIntOrNull()
-                                    if (rating == null || rating !in 1..5) return@WashiPrimaryButton
-                                    repository.markDone(item.id, rating)
-                                    completingId = null
-                                    ratingDraft = ""
-                                    refresh()
+                                    if (rating != null) {
+                                        repository.markDone(item.id, rating)
+                                        completingId = null
+                                        ratingDraft = ""
+                                        refresh()
+                                    }
                                 },
+                                enabled = rating != null,
                             )
                         } else {
                             WashiTextButton(

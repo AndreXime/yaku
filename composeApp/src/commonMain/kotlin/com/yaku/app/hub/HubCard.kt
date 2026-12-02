@@ -146,3 +146,6 @@ val hubCards = listOf(
         icon = Icons.Filled.Settings,
     ),
 )
+
+fun yakuScreenFromTitle(title: String): YakuScreen =
+    hubCards.firstOrNull { it.destination.title == title }?.destination ?: YakuScreen.Home

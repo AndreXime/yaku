@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -16,12 +17,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.yaku.app.data.YakuDatabase
-import com.yaku.app.platform.todayIsoDateUtc
+import com.yaku.app.platform.formatIsoDateBr
+import com.yaku.app.platform.localIsoDate
+import com.yaku.app.platform.parseDateBrToIso
 import com.yaku.app.ui.VerticalLazyContainer
 import com.yaku.app.ui.WashiFilterChip
 import com.yaku.app.ui.WashiHairline
@@ -37,16 +42,19 @@ fun ExpensesScreen(
 ) {
     val repository = remember(database) { ExpenseRepository(database) }
     var entries by remember { mutableStateOf(repository.getAll()) }
-    var amountInput by remember { mutableStateOf("") }
-    var dateInput by remember { mutableStateOf(todayIsoDateUtc()) }
-    var categoryInput by remember { mutableStateOf("") }
-    var entryType by remember { mutableStateOf(EntryType.Expense) }
+    var amountInput by rememberSaveable { mutableStateOf("") }
+    var dateInput by rememberSaveable { mutableStateOf(formatIsoDateBr(localIsoDate())) }
+    var categoryInput by rememberSaveable { mutableStateOf("") }
+    var entryType by rememberSaveable { mutableStateOf(EntryType.Expense) }
 
     fun refresh() {
         entries = repository.getAll()
     }
 
     val balance = calculateBalance(entries)
+    val amount = parseMoneyInput(amountInput)
+    val dateIso = parseDateBrToIso(dateInput)
+    val amountInvalid = amountInput.isNotBlank() && amount == null
 
     VerticalLazyContainer(
         modifier = modifier.fillMaxSize(),
@@ -80,18 +88,31 @@ fun ExpensesScreen(
             OutlinedTextField(
                 value = amountInput,
                 onValueChange = { amountInput = it },
-                label = { Text("Valor") },
+                label = { Text("Valor (ex.: 12,50)") },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
+                isError = amountInvalid,
+                supportingText = if (amountInvalid) {
+                    { Text("Valor inválido. Use números, como 12,50.") }
+                } else {
+                    null
+                },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             )
         }
         item {
             OutlinedTextField(
                 value = dateInput,
-                onValueChange = { dateInput = it },
-                label = { Text("Data (AAAA-MM-DD)") },
+                onValueChange = { dateInput = it.take(10) },
+                label = { Text("Data (dd/mm/aaaa)") },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
+                isError = dateIso == null,
+                supportingText = if (dateIso == null) {
+                    { Text("Data inválida. Use dd/mm/aaaa.") }
+                } else {
+                    null
+                },
             )
         }
         item {
@@ -121,24 +142,21 @@ fun ExpensesScreen(
             WashiPrimaryButton(
                 text = "Salvar lançamento",
                 onClick = {
-                    val amount = amountInput.toDoubleOrNull()
-                    val category = categoryInput.trim()
-                    val date = dateInput.trim()
-                    if (amount == null || amount <= 0.0 || category.isEmpty() || date.isEmpty()) {
-                        return@WashiPrimaryButton
+                    if (amount != null && dateIso != null) {
+                        repository.add(
+                            ExpenseEntry(
+                                amount = amount,
+                                dateIso = dateIso,
+                                category = categoryInput.trim(),
+                                type = entryType,
+                            ),
+                        )
+                        amountInput = ""
+                        categoryInput = ""
+                        refresh()
                     }
-                    repository.add(
-                        ExpenseEntry(
-                            amount = amount,
-                            dateIso = date,
-                            category = category,
-                            type = entryType,
-                        ),
-                    )
-                    amountInput = ""
-                    categoryInput = ""
-                    refresh()
                 },
+                enabled = amount != null && dateIso != null && categoryInput.isNotBlank(),
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -169,7 +187,7 @@ fun ExpensesScreen(
                 val trailing = "${if (entry.type == EntryType.Income) "+" else "-"}R$ ${entry.amount.formatMoney()}"
                 WashiListRow(
                     title = entry.category,
-                    subtitle = "${entry.dateIso} · ${entry.type.label()}",
+                    subtitle = "${formatIsoDateBr(entry.dateIso)} · ${entry.type.label()}",
                     trailing = trailing,
                 )
             }

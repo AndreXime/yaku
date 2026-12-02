@@ -13,17 +13,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.yaku.app.data.YakuDatabase
 import com.yaku.app.platform.epochNowMillis
-import com.yaku.app.platform.formatUtcDateBr
+import com.yaku.app.platform.formatLocalDateBr
 import com.yaku.app.ui.VerticalLazyContainer
 import com.yaku.app.ui.WashiHairline
 import com.yaku.app.ui.WashiPrimaryButton
 import com.yaku.app.ui.WashiSheetHeader
+import com.yaku.app.ui.YakuBackHandler
 
 private sealed interface WorkoutRoute {
     data object List : WorkoutRoute
@@ -33,6 +36,25 @@ private sealed interface WorkoutRoute {
     data class Session(val planId: Long) : WorkoutRoute
 }
 
+private val WorkoutRouteSaver = Saver<WorkoutRoute, Any>(
+    save = { route ->
+        when (route) {
+            WorkoutRoute.List -> "list"
+            is WorkoutRoute.Plan -> "plan:${route.planId}"
+            is WorkoutRoute.Session -> "session:${route.planId}"
+        }
+    },
+    restore = { saved ->
+        val text = saved as String
+        val planId = text.substringAfter(':', "").toLongOrNull()
+        when {
+            planId != null && text.startsWith("plan:") -> WorkoutRoute.Plan(planId)
+            planId != null && text.startsWith("session:") -> WorkoutRoute.Session(planId)
+            else -> WorkoutRoute.List
+        }
+    },
+)
+
 @Composable
 fun WorkoutScreen(
     database: YakuDatabase,
@@ -40,8 +62,17 @@ fun WorkoutScreen(
 ) {
     val repository = remember(database) { WorkoutRepository(database) }
     var plans by remember { mutableStateOf(repository.listPlans()) }
-    var route by remember { mutableStateOf<WorkoutRoute>(WorkoutRoute.List) }
-    var newPlanName by remember { mutableStateOf("") }
+    var route by rememberSaveable(stateSaver = WorkoutRouteSaver) {
+        mutableStateOf<WorkoutRoute>(WorkoutRoute.List)
+    }
+    var newPlanName by rememberSaveable { mutableStateOf("") }
+
+    YakuBackHandler(enabled = route != WorkoutRoute.List) {
+        route = when (val current = route) {
+            is WorkoutRoute.Session -> WorkoutRoute.Plan(current.planId)
+            else -> WorkoutRoute.List
+        }
+    }
 
     fun refresh() {
         plans = repository.listPlans()
@@ -152,7 +183,7 @@ fun WorkoutScreen(
 private fun planSummary(plan: WorkoutPlan): String {
     val count = "${plan.exercises.size} exercício(s)"
     val last = plan.lastFinishedAtEpochMillis
-        ?.let { "último treino em ${formatUtcDateBr(it)}" }
+        ?.let { "último treino em ${formatLocalDateBr(it)}" }
         ?: "ainda não treinou"
     return "$count · $last"
 }

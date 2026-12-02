@@ -12,11 +12,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.yaku.app.platform.formatUtcDateBr
+import com.yaku.app.platform.formatLocalDateBr
 import com.yaku.app.ui.VerticalScrollContainer
 import com.yaku.app.ui.WashiHairline
 import com.yaku.app.ui.WashiPrimaryButton
@@ -24,6 +26,22 @@ import com.yaku.app.ui.WashiSheetHeader
 import com.yaku.app.ui.WashiTextButton
 
 private val BlankExercise = WorkoutExercise(name = "", sets = 3, reps = 10, loadKg = 0.0)
+
+private val ExerciseDraftSaver = Saver<WorkoutExercise?, Any>(
+    save = { exercise ->
+        exercise?.let { listOf(it.id, it.name, it.sets, it.reps, it.loadKg) }
+    },
+    restore = { saved ->
+        val fields = saved as List<*>
+        WorkoutExercise(
+            id = fields[0] as Long,
+            name = fields[1] as String,
+            sets = fields[2] as Int,
+            reps = fields[3] as Int,
+            loadKg = fields[4] as Double,
+        )
+    },
+)
 
 @Composable
 fun WorkoutPlanView(
@@ -35,8 +53,10 @@ fun WorkoutPlanView(
     onDeleted: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var nameInput by remember(plan.id) { mutableStateOf(plan.name) }
-    var draft by remember(plan.id) { mutableStateOf<WorkoutExercise?>(null) }
+    var nameInput by rememberSaveable(plan.id) { mutableStateOf(plan.name) }
+    var draft by rememberSaveable(plan.id, stateSaver = ExerciseDraftSaver) {
+        mutableStateOf<WorkoutExercise?>(null)
+    }
     val sessions = remember(plan.id, plan.lastFinishedAtEpochMillis) {
         repository.recentSessions(plan.id)
     }
@@ -49,9 +69,9 @@ fun WorkoutPlanView(
         WashiSheetHeader(
             title = plan.name,
             subtitle = "Exercícios, séries e cargas",
-            backLabel = null,
+            backLabel = "Voltar para treinos",
+            onBack = onBack,
         )
-        WashiTextButton(text = "Voltar para treinos", onClick = onBack, lacquer = false)
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -160,7 +180,7 @@ fun WorkoutPlanView(
         } else {
             sessions.forEach { session ->
                 Text(
-                    text = formatUtcDateBr(session.finishedAtEpochMillis),
+                    text = formatLocalDateBr(session.finishedAtEpochMillis),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
@@ -183,10 +203,10 @@ private fun ExerciseEditor(
     onSave: (WorkoutExercise) -> Unit,
     onCancel: () -> Unit,
 ) {
-    var name by remember(initial) { mutableStateOf(initial.name) }
-    var setsInput by remember(initial) { mutableStateOf(initial.sets.toString()) }
-    var repsInput by remember(initial) { mutableStateOf(initial.reps.toString()) }
-    var loadInput by remember(initial) { mutableStateOf(formatLoadInput(initial.loadKg)) }
+    var name by rememberSaveable(initial) { mutableStateOf(initial.name) }
+    var setsInput by rememberSaveable(initial) { mutableStateOf(initial.sets.toString()) }
+    var repsInput by rememberSaveable(initial) { mutableStateOf(initial.reps.toString()) }
+    var loadInput by rememberSaveable(initial) { mutableStateOf(formatLoadInput(initial.loadKg)) }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         OutlinedTextField(

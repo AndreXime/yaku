@@ -1,6 +1,7 @@
 package com.yaku.app.settings
 
 import com.yaku.app.platform.formatUtcDateTime
+import kotlinx.datetime.TimeZone
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -37,6 +38,23 @@ class BackupCodecTest {
     }
 
     @Test
+    fun validateRejectsInvalidAlarmAndCalendarNote() {
+        val base = YakuBackup(version = 1, exportedAt = "2026-11-26T12:00:00Z")
+        val badAlarm = base.copy(alarms = listOf(AlarmBackupDto("Acordar", 25, 0, "daily")))
+        val badRepeat = base.copy(alarms = listOf(AlarmBackupDto("Acordar", 7, 0, "sometimes")))
+        val badDate = base.copy(
+            calendarNotes = listOf(CalendarNoteBackupDto("Dentista", "2026-13-40", "once")),
+        )
+        val badRecurrence = base.copy(
+            calendarNotes = listOf(CalendarNoteBackupDto("Dentista", "2026-12-02", "hourly")),
+        )
+        assertNotNull(validateBackup(badAlarm))
+        assertNotNull(validateBackup(badRepeat))
+        assertNotNull(validateBackup(badDate))
+        assertNotNull(validateBackup(badRecurrence))
+    }
+
+    @Test
     fun validateRejectsWorkoutExerciseWithoutSets() {
         val backup = YakuBackup(
             version = 1,
@@ -66,6 +84,10 @@ class BackupCodecTest {
     @Test
     fun suggestedFileName_usesDate() {
         assertEquals("1970-01-01T00:00:00Z", formatUtcDateTime(0))
-        assertEquals("yaku-backup-1970-01-01.json", suggestedBackupFileName(0))
+        assertEquals("yaku-backup-1970-01-01.json", suggestedBackupFileName(0, TimeZone.UTC))
+        assertEquals(
+            "yaku-backup-1969-12-31.json",
+            suggestedBackupFileName(0, TimeZone.of("America/Sao_Paulo")),
+        )
     }
 }

@@ -36,6 +36,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+private fun readHubVisibility(): Map<String, Boolean> =
+    toggleableHubCards.associate { card ->
+        val key = checkNotNull(hubVisibilityKey(card.destination))
+        key to isHubCardVisible(key)
+    }
+
 @Composable
 fun SettingsScreen(
     database: YakuDatabase,
@@ -82,14 +88,7 @@ fun SettingsScreen(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        var hubVisibility by remember {
-            mutableStateOf(
-                toggleableHubCards.associate { card ->
-                    val key = checkNotNull(hubVisibilityKey(card.destination))
-                    key to isHubCardVisible(key)
-                },
-            )
-        }
+        var hubVisibility by remember { mutableStateOf(readHubVisibility()) }
         toggleableHubCards.forEach { card ->
             val key = checkNotNull(hubVisibilityKey(card.destination))
             Row(
@@ -119,7 +118,7 @@ fun SettingsScreen(
             style = MaterialTheme.typography.titleMedium,
         )
         Text(
-            text = "Exporta e importa gastos, catálogo, checklist, notas e treinos em JSON.",
+            text = "Exporta e importa gastos, catálogo, checklist, notas, treinos, alarmes, calendário e miniapps visíveis em JSON.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -216,10 +215,15 @@ fun SettingsScreen(
                             scope.launch {
                                 busy = true
                                 val outcome = withContext(Dispatchers.Default) {
-                                    runCatching { repository.replaceWith(backup) }
+                                    runCatching {
+                                        val previous = scheduledReminderIds(database)
+                                        repository.replaceWith(backup)
+                                        resyncReminders(database, previous)
+                                    }
                                 }
                                 outcome.fold(
                                     onSuccess = {
+                                        hubVisibility = readHubVisibility()
                                         pendingBackup = null
                                         status = "Dados substituídos pelo backup."
                                     },
@@ -240,7 +244,11 @@ fun SettingsScreen(
                             scope.launch {
                                 busy = true
                                 val outcome = withContext(Dispatchers.Default) {
-                                    runCatching { repository.mergeWith(backup) }
+                                    runCatching {
+                                        val previous = scheduledReminderIds(database)
+                                        repository.mergeWith(backup)
+                                        resyncReminders(database, previous)
+                                    }
                                 }
                                 outcome.fold(
                                     onSuccess = {

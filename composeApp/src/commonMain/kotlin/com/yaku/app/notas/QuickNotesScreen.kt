@@ -13,19 +13,35 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.yaku.app.data.YakuDatabase
 import com.yaku.app.platform.epochNowMillis
-import com.yaku.app.platform.formatUtcDateBr
+import com.yaku.app.platform.formatLocalDateBr
 import com.yaku.app.ui.VerticalLazyContainer
 import com.yaku.app.ui.VerticalScrollContainer
 import com.yaku.app.ui.WashiHairline
 import com.yaku.app.ui.WashiPrimaryButton
 import com.yaku.app.ui.WashiSheetHeader
 import com.yaku.app.ui.WashiTextButton
+import com.yaku.app.ui.YakuBackHandler
+
+private val QuickNoteDraftSaver = Saver<QuickNote?, Any>(
+    save = { note -> note?.let { listOf(it.id, it.title, it.body, it.updatedAtEpochMillis) } },
+    restore = { saved ->
+        val fields = saved as List<*>
+        QuickNote(
+            id = fields[0] as Long,
+            title = fields[1] as String,
+            body = fields[2] as String,
+            updatedAtEpochMillis = fields[3] as Long,
+        )
+    },
+)
 
 @Composable
 fun QuickNotesScreen(
@@ -34,7 +50,8 @@ fun QuickNotesScreen(
 ) {
     val repository = remember(database) { QuickNoteRepository(database) }
     var notes by remember { mutableStateOf(repository.list()) }
-    var draft by remember { mutableStateOf<QuickNote?>(null) }
+    var draft by rememberSaveable(stateSaver = QuickNoteDraftSaver) { mutableStateOf<QuickNote?>(null) }
+    YakuBackHandler(enabled = draft != null) { draft = null }
 
     fun refresh() {
         notes = repository.list()
@@ -116,7 +133,7 @@ fun QuickNotesScreen(
                         )
                     }
                     Text(
-                        text = formatUtcDateBr(note.updatedAtEpochMillis),
+                        text = formatLocalDateBr(note.updatedAtEpochMillis),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -144,12 +161,8 @@ private fun QuickNoteEditor(
         WashiSheetHeader(
             title = if (draft.id == 0L) "Nova nota" else "Editar nota",
             subtitle = "Notas rápidas",
-            backLabel = null,
-        )
-        WashiTextButton(
-            text = "Voltar para a lista",
-            onClick = onCancel,
-            lacquer = false,
+            backLabel = "Voltar para notas rápidas",
+            onBack = onCancel,
         )
         OutlinedTextField(
             value = draft.title,

@@ -250,6 +250,12 @@ SELECT * FROM workoutSession ORDER BY id ASC;
 selectLastInsertRowId:
 SELECT last_insert_rowid() AS id;
 
+deleteAllAlarms:
+DELETE FROM alarmItem;
+
+deleteAllCalendarNotes:
+DELETE FROM calendarNote;
+
 deleteAllQuickNotes:
 DELETE FROM quickNote;
 

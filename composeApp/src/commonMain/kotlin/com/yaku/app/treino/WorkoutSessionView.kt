@@ -11,7 +11,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -20,7 +21,11 @@ import com.yaku.app.ui.WashiFilterChip
 import com.yaku.app.ui.WashiHairline
 import com.yaku.app.ui.WashiPrimaryButton
 import com.yaku.app.ui.WashiSheetHeader
-import com.yaku.app.ui.WashiTextButton
+
+private val DoneSetsSaver = Saver<Set<String>, Any>(
+    save = { it.toList() },
+    restore = { saved -> (saved as List<*>).filterIsInstance<String>().toSet() },
+)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -30,7 +35,9 @@ fun WorkoutSessionView(
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var doneSets by remember(plan.id) { mutableStateOf(setOf<String>()) }
+    var doneSets by rememberSaveable(plan.id, stateSaver = DoneSetsSaver) {
+        mutableStateOf(emptySet<String>())
+    }
     val totalSets = plan.exercises.sumOf { it.sets }
 
     VerticalScrollContainer(
@@ -41,7 +48,8 @@ fun WorkoutSessionView(
         WashiSheetHeader(
             title = "Treino em andamento",
             subtitle = plan.name,
-            backLabel = null,
+            backLabel = "Voltar para o treino",
+            onBack = onCancel,
         )
         Text(
             text = "${doneSets.size} de $totalSets séries",
@@ -85,12 +93,6 @@ fun WorkoutSessionView(
             onClick = onFinish,
             enabled = doneSets.isNotEmpty(),
             modifier = Modifier.fillMaxWidth(),
-        )
-        WashiTextButton(
-            text = "Sair sem salvar",
-            onClick = onCancel,
-            modifier = Modifier.fillMaxWidth(),
-            lacquer = false,
         )
     }
 }

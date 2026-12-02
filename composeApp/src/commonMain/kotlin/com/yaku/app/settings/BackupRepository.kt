@@ -3,9 +3,13 @@ package com.yaku.app.settings
 import com.yaku.app.data.YakuDatabase
 import com.yaku.app.platform.epochNowMillis
 import com.yaku.app.platform.formatUtcDateTime
-import com.yaku.app.platform.todayIsoDateUtc
+import com.yaku.app.platform.localIsoDate
+import kotlinx.datetime.TimeZone
 
-class BackupRepository(private val db: YakuDatabase) {
+class BackupRepository(
+    private val db: YakuDatabase,
+    private val hubVisibility: HubVisibilityStore = PlatformHubVisibilityStore,
+) {
     fun exportBackup(): YakuBackup {
         val expenses = db.yakuQueries.selectAllExpenses().executeAsList().map { row ->
             ExpenseBackupDto(
@@ -52,6 +56,27 @@ class BackupRepository(private val db: YakuDatabase) {
                 finishedAtEpochMillis = sessionsByPlan[plan.id].orEmpty(),
             )
         }
+        val alarms = db.yakuQueries.selectAllAlarms().executeAsList().map { row ->
+            AlarmBackupDto(
+                name = row.name,
+                hour = row.hour.toInt(),
+                minute = row.minute.toInt(),
+                repeatMode = row.repeat_mode,
+                vibrate = row.vibrate != 0L,
+                enabled = row.enabled != 0L,
+            )
+        }
+        val calendarNotes = db.yakuQueries.selectAllCalendarNotes().executeAsList().map { row ->
+            CalendarNoteBackupDto(
+                title = row.title,
+                anchorDateIso = row.anchor_date,
+                recurrence = row.recurrence,
+                allDay = row.all_day != 0L,
+                hour = row.hour.toInt(),
+                minute = row.minute.toInt(),
+                notify = row.notify != 0L,
+            )
+        }
         return YakuBackup(
             version = 1,
             exportedAt = formatUtcDateTime(epochNowMillis()),
@@ -60,6 +85,9 @@ class BackupRepository(private val db: YakuDatabase) {
             checklist = checklist,
             quickNotes = quickNotes,
             workoutPlans = workoutPlans,
+            alarms = alarms,
+            calendarNotes = calendarNotes,
+            hiddenHubKeys = toggleableHubKeys.filterNot(hubVisibility::isVisible),
         )
     }
 
@@ -73,7 +101,12 @@ class BackupRepository(private val db: YakuDatabase) {
             db.yakuQueries.deleteAllWorkoutSessions()
             db.yakuQueries.deleteAllWorkoutExercises()
             db.yakuQueries.deleteAllWorkoutPlans()
+            db.yakuQueries.deleteAllAlarms()
+            db.yakuQueries.deleteAllCalendarNotes()
             insertAll(backup)
+        }
+        backup.hiddenHubKeys?.let { hidden ->
+            toggleableHubKeys.forEach { key -> hubVisibility.setVisible(key, key !in hidden) }
         }
     }
 
@@ -114,6 +147,27 @@ class BackupRepository(private val db: YakuDatabase) {
                 updated_at = item.updatedAtEpochMillis,
             )
         }
+        backup.alarms.forEach { item ->
+            db.yakuQueries.insertAlarm(
+                name = item.name.trim().ifBlank { "Alarme" },
+                hour = item.hour.toLong(),
+                minute = item.minute.toLong(),
+                repeat_mode = item.repeatMode,
+                vibrate = if (item.vibrate) 1L else 0L,
+                enabled = if (item.enabled) 1L else 0L,
+            )
+        }
+        backup.calendarNotes.forEach { item ->
+            db.yakuQueries.insertCalendarNote(
+                title = item.title,
+                anchor_date = item.anchorDateIso,
+                recurrence = item.recurrence,
+                all_day = if (item.allDay) 1L else 0L,
+                hour = item.hour.toLong(),
+                minute = item.minute.toLong(),
+                notify = if (item.notify) 1L else 0L,
+            )
+        }
         backup.workoutPlans.forEach { plan ->
             db.yakuQueries.insertWorkoutPlan(name = plan.name)
             val planId = db.yakuQueries.selectLastInsertRowId().executeAsOne()
@@ -134,5 +188,7 @@ class BackupRepository(private val db: YakuDatabase) {
     }
 }
 
-fun suggestedBackupFileName(epochMillis: Long = epochNowMillis()): String =
-    "yaku-backup-${todayIsoDateUtc(epochMillis)}.json"
+fun suggestedBackupFileName(
+    epochMillis: Long = epochNowMillis(),
+    zone: TimeZone = TimeZone.currentSystemDefault(),
+): String = "yaku-backup-${localIsoDate(epochMillis, zone)}.json"

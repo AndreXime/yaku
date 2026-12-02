@@ -19,6 +19,7 @@
         android:theme="@style/Theme.Yaku">
         <activity
             android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"
             android:exported="true"
             android:label="@string/app_name"
             android:launchMode="singleTop"
