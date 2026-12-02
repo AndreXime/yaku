@@ -58,4 +58,46 @@ class BackupRepositoryTest {
         assertEquals(2, exported.catalog.size)
         assertEquals(4, exported.checklist.size)
     }
+
+    @Test
+    fun workoutsAndNotesSurviveExportAndImport() {
+        val source = repository()
+        val backup = sampleBackup().copy(
+            quickNotes = listOf(QuickNoteBackupDto("Lista", "Pão e leite", 1_000L)),
+            workoutPlans = listOf(
+                WorkoutPlanBackupDto(
+                    name = "Treino A",
+                    exercises = listOf(
+                        WorkoutExerciseBackupDto("Supino", sets = 3, reps = 10, loadKg = 40.0),
+                        WorkoutExerciseBackupDto("Remada", sets = 4, reps = 8, loadKg = 32.5),
+                    ),
+                    finishedAtEpochMillis = listOf(2_000L, 3_000L),
+                ),
+            ),
+        )
+        source.mergeWith(backup)
+        val exported = source.exportBackup()
+
+        assertEquals(backup.quickNotes, exported.quickNotes)
+        assertEquals(backup.workoutPlans, exported.workoutPlans)
+
+        val target = repository()
+        target.replaceWith(exported)
+        assertEquals(backup.workoutPlans, target.exportBackup().workoutPlans)
+    }
+
+    @Test
+    fun replaceClearsWorkoutsAndNotes() {
+        val repository = repository()
+        repository.mergeWith(
+            sampleBackup().copy(
+                quickNotes = listOf(QuickNoteBackupDto("Nota", "Texto", 1_000L)),
+                workoutPlans = listOf(WorkoutPlanBackupDto("Treino B")),
+            ),
+        )
+        repository.replaceWith(sampleBackup())
+        val exported = repository.exportBackup()
+        assertEquals(0, exported.quickNotes.size)
+        assertEquals(0, exported.workoutPlans.size)
+    }
 }

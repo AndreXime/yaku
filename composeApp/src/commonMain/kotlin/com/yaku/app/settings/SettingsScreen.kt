@@ -119,7 +119,7 @@ fun SettingsScreen(
             style = MaterialTheme.typography.titleMedium,
         )
         Text(
-            text = "Exporta e importa gastos, catálogo e checklist em JSON.",
+            text = "Exporta e importa gastos, catálogo, checklist, notas e treinos em JSON.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -145,11 +145,7 @@ fun SettingsScreen(
                                 val save = saveBackupJson(json, suggestedBackupFileName())
                             ) {
                                 is BackupSaveResult.Saved -> {
-                                    val summary = backup.summary()
-                                    status =
-                                        "Exportado: ${summary.expenses} gastos, " +
-                                            "${summary.catalog} catálogo, " +
-                                            "${summary.checklist} checklist.\n${save.pathLabel}"
+                                    status = "Exportado: ${backup.summary().describe()}.\n${save.pathLabel}"
                                 }
                                 BackupSaveResult.Cancelled -> status = "Exportação cancelada"
                                 is BackupSaveResult.Failed -> status = save.message
@@ -185,12 +181,8 @@ fun SettingsScreen(
                                     } else {
                                         pendingBackup = backup
                                         pendingName = pick.displayName
-                                        val summary = backup.summary()
                                         status =
-                                            "Arquivo ${pick.displayName}: " +
-                                                "${summary.expenses} gastos, " +
-                                                "${summary.catalog} catálogo, " +
-                                                "${summary.checklist} checklist. " +
+                                            "Arquivo ${pick.displayName}: ${backup.summary().describe()}. " +
                                                 "Escolha Substituir ou Mesclar."
                                     }
                                 },

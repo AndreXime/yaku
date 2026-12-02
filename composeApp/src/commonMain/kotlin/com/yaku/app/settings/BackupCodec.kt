@@ -35,5 +35,20 @@ fun validateBackup(backup: YakuBackup): String? {
     backup.checklist.forEachIndexed { index, item ->
         if (item.body.isBlank()) return "Checklist #$index sem texto"
     }
+    backup.quickNotes.forEachIndexed { index, item ->
+        if (item.title.isBlank() && item.body.isBlank()) return "Nota #$index sem conteúdo"
+    }
+    backup.workoutPlans.forEachIndexed { index, plan ->
+        if (plan.name.isBlank()) return "Treino #$index sem nome"
+        plan.exercises.forEachIndexed { exerciseIndex, exercise ->
+            if (exercise.name.isBlank()) return "Treino #$index, exercício #$exerciseIndex sem nome"
+            if (exercise.sets < 1 || exercise.reps < 1) {
+                return "Treino #$index, exercício #$exerciseIndex com séries ou repetições inválidas"
+            }
+            if (exercise.loadKg < 0.0 || !exercise.loadKg.isFinite()) {
+                return "Treino #$index, exercício #$exerciseIndex com carga inválida"
+            }
+        }
+    }
     return null
 }

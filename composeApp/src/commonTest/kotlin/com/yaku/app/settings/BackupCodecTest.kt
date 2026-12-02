@@ -28,6 +28,30 @@ class BackupCodecTest {
     }
 
     @Test
+    fun decodeOldBackupWithoutNotesAndWorkouts() {
+        val legacyJson = """{"version":1,"exportedAt":"2026-11-26T12:00:00Z","expenses":[],"catalog":[],"checklist":[]}"""
+        val decoded = decodeBackup(legacyJson)
+        assertEquals(emptyList(), decoded.quickNotes)
+        assertEquals(emptyList(), decoded.workoutPlans)
+        assertNull(validateBackup(decoded))
+    }
+
+    @Test
+    fun validateRejectsWorkoutExerciseWithoutSets() {
+        val backup = YakuBackup(
+            version = 1,
+            exportedAt = "2026-11-26T12:00:00Z",
+            workoutPlans = listOf(
+                WorkoutPlanBackupDto(
+                    name = "Treino A",
+                    exercises = listOf(WorkoutExerciseBackupDto("Agachamento", sets = 0, reps = 10, loadKg = 0.0)),
+                ),
+            ),
+        )
+        assertNotNull(validateBackup(backup))
+    }
+
+    @Test
     fun validateRejectsBadExpenseType() {
         val backup = YakuBackup(
             version = 1,

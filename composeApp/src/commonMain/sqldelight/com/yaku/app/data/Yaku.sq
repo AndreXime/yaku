@@ -243,3 +243,21 @@ INSERT INTO workoutSession(plan_id, finished_at) VALUES (?, ?);
 
 deleteSessionsByPlan:
 DELETE FROM workoutSession WHERE plan_id = ?;
+
+selectAllWorkoutSessions:
+SELECT * FROM workoutSession ORDER BY id ASC;
+
+selectLastInsertRowId:
+SELECT last_insert_rowid() AS id;
+
+deleteAllQuickNotes:
+DELETE FROM quickNote;
+
+deleteAllWorkoutPlans:
+DELETE FROM workoutPlan;
+
+deleteAllWorkoutExercises:
+DELETE FROM workoutExercise;
+
+deleteAllWorkoutSessions:
+DELETE FROM workoutSession;

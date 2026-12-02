@@ -29,12 +29,37 @@ class BackupRepository(private val db: YakuDatabase) {
                 done = row.done != 0L,
             )
         }
+        val quickNotes = db.yakuQueries.selectAllQuickNotes().executeAsList().map { row ->
+            QuickNoteBackupDto(
+                title = row.title,
+                body = row.body,
+                updatedAtEpochMillis = row.updated_at,
+            )
+        }
+        val sessionsByPlan = db.yakuQueries.selectAllWorkoutSessions().executeAsList()
+            .groupBy({ it.plan_id }, { it.finished_at })
+        val workoutPlans = db.yakuQueries.selectAllWorkoutPlans().executeAsList().map { plan ->
+            WorkoutPlanBackupDto(
+                name = plan.name,
+                exercises = db.yakuQueries.selectExercisesByPlan(plan.id).executeAsList().map { exercise ->
+                    WorkoutExerciseBackupDto(
+                        name = exercise.name,
+                        sets = exercise.sets.toInt(),
+                        reps = exercise.reps.toInt(),
+                        loadKg = exercise.load_kg,
+                    )
+                },
+                finishedAtEpochMillis = sessionsByPlan[plan.id].orEmpty(),
+            )
+        }
         return YakuBackup(
             version = 1,
             exportedAt = formatUtcDateTime(epochNowMillis()),
             expenses = expenses,
             catalog = catalog,
             checklist = checklist,
+            quickNotes = quickNotes,
+            workoutPlans = workoutPlans,
         )
     }
 
@@ -44,6 +69,10 @@ class BackupRepository(private val db: YakuDatabase) {
             db.yakuQueries.deleteAllExpenses()
             db.yakuQueries.deleteAllCatalog()
             db.yakuQueries.deleteAllChecklist()
+            db.yakuQueries.deleteAllQuickNotes()
+            db.yakuQueries.deleteAllWorkoutSessions()
+            db.yakuQueries.deleteAllWorkoutExercises()
+            db.yakuQueries.deleteAllWorkoutPlans()
             insertAll(backup)
         }
     }
@@ -77,6 +106,30 @@ class BackupRepository(private val db: YakuDatabase) {
                 body = item.body,
                 done = if (item.done) 1 else 0,
             )
+        }
+        backup.quickNotes.forEach { item ->
+            db.yakuQueries.insertQuickNote(
+                title = item.title,
+                body = item.body,
+                updated_at = item.updatedAtEpochMillis,
+            )
+        }
+        backup.workoutPlans.forEach { plan ->
+            db.yakuQueries.insertWorkoutPlan(name = plan.name)
+            val planId = db.yakuQueries.selectLastInsertRowId().executeAsOne()
+            plan.exercises.forEachIndexed { position, exercise ->
+                db.yakuQueries.insertWorkoutExercise(
+                    plan_id = planId,
+                    name = exercise.name,
+                    sets = exercise.sets.toLong(),
+                    reps = exercise.reps.toLong(),
+                    load_kg = exercise.loadKg,
+                    position = position.toLong(),
+                )
+            }
+            plan.finishedAtEpochMillis.forEach { finishedAt ->
+                db.yakuQueries.insertWorkoutSession(plan_id = planId, finished_at = finishedAt)
+            }
         }
     }
 }
