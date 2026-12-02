@@ -1,0 +1,84 @@
+package com.yaku.app.sorteio
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.yaku.app.ui.VerticalScrollContainer
+import com.yaku.app.ui.WashiHairline
+import com.yaku.app.ui.WashiPrimaryButton
+import com.yaku.app.ui.WashiSheetHeader
+
+@Composable
+fun SorteioScreen(modifier: Modifier = Modifier) {
+    var namesInput by remember { mutableStateOf("") }
+    var countInput by remember { mutableStateOf("1") }
+    var winners by remember { mutableStateOf<List<String>?>(null) }
+
+    val names = parseSorteioNames(namesInput)
+
+    VerticalScrollContainer(
+        modifier = modifier,
+        contentPadding = PaddingValues(24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        WashiSheetHeader(
+            title = "Sorteio",
+            subtitle = "Sorteie nomes da lista",
+            backLabel = null,
+        )
+        OutlinedTextField(
+            value = namesInput,
+            onValueChange = {
+                namesInput = it
+                winners = null
+            },
+            label = { Text("Nomes (um por linha)") },
+            modifier = Modifier.fillMaxWidth(),
+            minLines = 6,
+        )
+        Text(
+            text = "${names.size} nome(s) na lista",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        OutlinedTextField(
+            value = countInput,
+            onValueChange = {
+                countInput = it.filter(Char::isDigit).take(3)
+                winners = null
+            },
+            label = { Text("Quantos sortear") },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+        )
+        WashiPrimaryButton(
+            text = if (winners == null) "Sortear" else "Sortear de novo",
+            onClick = {
+                winners = drawSorteio(names, countInput.toIntOrNull() ?: 1)
+            },
+            enabled = names.isNotEmpty(),
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        winners?.let { drawn ->
+            WashiHairline()
+            Text("Resultado", style = MaterialTheme.typography.titleMedium)
+            drawn.forEachIndexed { index, name ->
+                Text(
+                    text = "${index + 1}. $name",
+                    style = MaterialTheme.typography.headlineSmall,
+                )
+            }
+        }
+    }
+}

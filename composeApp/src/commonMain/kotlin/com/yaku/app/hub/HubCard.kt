@@ -7,7 +7,10 @@ import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.ColorLens
+import androidx.compose.material.icons.filled.Casino
 import androidx.compose.material.icons.filled.Dialpad
+import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.PictureAsPdf
@@ -87,6 +90,24 @@ val hubCards = listOf(
         description = "Feriados, datas e anotações.",
         destination = YakuScreen.Calendario,
         icon = Icons.Filled.Event,
+    ),
+    HubCard(
+        title = "Notas rápidas",
+        description = "Textos curtos salvos no aparelho.",
+        destination = YakuScreen.QuickNotes,
+        icon = Icons.Filled.EditNote,
+    ),
+    HubCard(
+        title = "Treino",
+        description = "Treinos de academia, séries e cargas.",
+        destination = YakuScreen.Treino,
+        icon = Icons.Filled.FitnessCenter,
+    ),
+    HubCard(
+        title = "Sorteio",
+        description = "Sorteia nomes da sua lista.",
+        destination = YakuScreen.Sorteio,
+        icon = Icons.Filled.Casino,
     ),
     HubCard(
         title = "Checklist rápida",

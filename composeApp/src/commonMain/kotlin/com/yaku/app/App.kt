@@ -41,11 +41,14 @@ import com.yaku.app.hub.HomeScreen
 import com.yaku.app.imagens.ImagensScreen
 import com.yaku.app.limpeza.LimpezaScreen
 import com.yaku.app.navigation.YakuScreen
+import com.yaku.app.notas.QuickNotesScreen
 import com.yaku.app.passwords.PasswordsScreen
 import com.yaku.app.pdf.hasInboundPdf
 import com.yaku.app.pdf.observeInboundPdf
 import com.yaku.app.pdf.PdfScreen
 import com.yaku.app.settings.SettingsScreen
+import com.yaku.app.sorteio.SorteioScreen
+import com.yaku.app.treino.WorkoutScreen
 import com.yaku.app.qrcode.QrCodeScreen
 import com.yaku.app.theme.YakuContentMaxWidth
 import com.yaku.app.theme.YakuTheme
@@ -169,6 +172,15 @@ fun App(
                                     database = database,
                                     modifier = Modifier.fillMaxSize(),
                                 )
+                                YakuScreen.QuickNotes -> QuickNotesScreen(
+                                    database = database,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                                YakuScreen.Treino -> WorkoutScreen(
+                                    database = database,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                                YakuScreen.Sorteio -> SorteioScreen(modifier = Modifier.fillMaxSize())
                                 YakuScreen.Checklist -> ChecklistScreen(
                                     database = database,
                                     modifier = Modifier.fillMaxSize(),

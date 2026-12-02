@@ -163,3 +163,83 @@ WHERE id = ?;
 
 deleteCalendarNote:
 DELETE FROM calendarNote WHERE id = ?;
+
+CREATE TABLE quickNote (
+  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+
+selectAllQuickNotes:
+SELECT * FROM quickNote ORDER BY updated_at DESC, id DESC;
+
+selectQuickNoteById:
+SELECT * FROM quickNote WHERE id = ?;
+
+insertQuickNote:
+INSERT INTO quickNote(title, body, updated_at) VALUES (?, ?, ?);
+
+updateQuickNote:
+UPDATE quickNote SET title = ?, body = ?, updated_at = ? WHERE id = ?;
+
+deleteQuickNote:
+DELETE FROM quickNote WHERE id = ?;
+
+CREATE TABLE workoutPlan (
+  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL
+);
+
+selectAllWorkoutPlans:
+SELECT * FROM workoutPlan ORDER BY id ASC;
+
+insertWorkoutPlan:
+INSERT INTO workoutPlan(name) VALUES (?);
+
+updateWorkoutPlanName:
+UPDATE workoutPlan SET name = ? WHERE id = ?;
+
+deleteWorkoutPlan:
+DELETE FROM workoutPlan WHERE id = ?;
+
+CREATE TABLE workoutExercise (
+  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  plan_id INTEGER NOT NULL,
+  name TEXT NOT NULL,
+  sets INTEGER NOT NULL,
+  reps INTEGER NOT NULL,
+  load_kg REAL NOT NULL DEFAULT 0,
+  position INTEGER NOT NULL DEFAULT 0
+);
+
+selectExercisesByPlan:
+SELECT * FROM workoutExercise WHERE plan_id = ? ORDER BY position ASC, id ASC;
+
+insertWorkoutExercise:
+INSERT INTO workoutExercise(plan_id, name, sets, reps, load_kg, position)
+VALUES (?, ?, ?, ?, ?, ?);
+
+updateWorkoutExercise:
+UPDATE workoutExercise SET name = ?, sets = ?, reps = ?, load_kg = ? WHERE id = ?;
+
+deleteWorkoutExercise:
+DELETE FROM workoutExercise WHERE id = ?;
+
+deleteExercisesByPlan:
+DELETE FROM workoutExercise WHERE plan_id = ?;
+
+CREATE TABLE workoutSession (
+  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  plan_id INTEGER NOT NULL,
+  finished_at INTEGER NOT NULL
+);
+
+selectRecentWorkoutSessions:
+SELECT * FROM workoutSession WHERE plan_id = :planId ORDER BY finished_at DESC, id DESC LIMIT :sessionLimit;
+
+insertWorkoutSession:
+INSERT INTO workoutSession(plan_id, finished_at) VALUES (?, ?);
+
+deleteSessionsByPlan:
+DELETE FROM workoutSession WHERE plan_id = ?;

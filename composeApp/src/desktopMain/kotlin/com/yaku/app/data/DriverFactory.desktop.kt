@@ -128,6 +128,66 @@ private fun migrateOrCreate(driver: SqlDriver) {
         )
     }
 
+    if (!tableExists(driver, "quickNote")) {
+        driver.execute(
+            null,
+            """
+            CREATE TABLE quickNote (
+              id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+              title TEXT NOT NULL,
+              body TEXT NOT NULL,
+              updated_at INTEGER NOT NULL
+            )
+            """.trimIndent(),
+            0,
+        )
+    }
+
+    if (!tableExists(driver, "workoutPlan")) {
+        driver.execute(
+            null,
+            """
+            CREATE TABLE workoutPlan (
+              id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+              name TEXT NOT NULL
+            )
+            """.trimIndent(),
+            0,
+        )
+    }
+
+    if (!tableExists(driver, "workoutExercise")) {
+        driver.execute(
+            null,
+            """
+            CREATE TABLE workoutExercise (
+              id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+              plan_id INTEGER NOT NULL,
+              name TEXT NOT NULL,
+              sets INTEGER NOT NULL,
+              reps INTEGER NOT NULL,
+              load_kg REAL NOT NULL DEFAULT 0,
+              position INTEGER NOT NULL DEFAULT 0
+            )
+            """.trimIndent(),
+            0,
+        )
+    }
+
+    if (!tableExists(driver, "workoutSession")) {
+        driver.execute(
+            null,
+            """
+            CREATE TABLE workoutSession (
+              id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+              plan_id INTEGER NOT NULL,
+              finished_at INTEGER NOT NULL
+            )
+            """.trimIndent(),
+            0,
+        )
+    }
+
     if (currentVersion < schema.version) {
         writeUserVersion(driver, schema.version.toLong())
     }
