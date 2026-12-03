@@ -20,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.yaku.app.APP_VERSION_NAME
 import com.yaku.app.data.YakuDatabase
 import com.yaku.app.hub.hubVisibilityKey
 import com.yaku.app.hub.isHubCardVisible
@@ -68,7 +69,7 @@ fun SettingsScreen(
         Spacer(modifier = Modifier.height(4.dp))
         WashiSheetHeader(
             title = "Yaku",
-            subtitle = "Versão 0.1.0",
+            subtitle = "Versão $APP_VERSION_NAME",
             backLabel = null,
         )
         Text(

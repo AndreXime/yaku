@@ -9,6 +9,21 @@ plugins {
     alias(libs.plugins.sqldelight)
 }
 
+val appVersionName: String = providers.gradleProperty("appVersionName").get()
+val appVersionCode: Int = providers.gradleProperty("appVersionCode").get().toInt()
+
+val generateAppVersion by tasks.registering {
+    val outputDir = layout.buildDirectory.dir("generated/appVersion/commonMain")
+    val versionName = appVersionName
+    inputs.property("versionName", versionName)
+    outputs.dir(outputDir)
+    doLast {
+        val target = outputDir.get().asFile.resolve("com/yaku/app/AppVersion.kt")
+        target.parentFile.mkdirs()
+        target.writeText("package com.yaku.app\n\nconst val APP_VERSION_NAME = \"$versionName\"\n")
+    }
+}
+
 kotlin {
     androidTarget {
         compilerOptions {
@@ -24,6 +39,9 @@ kotlin {
     }
 
     sourceSets {
+        commonMain {
+            kotlin.srcDir(generateAppVersion)
+        }
         commonMain.dependencies {
             implementation(compose.runtime)
             implementation(compose.foundation)
@@ -73,8 +91,8 @@ android {
         applicationId = "com.yaku.app"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = appVersionCode
+        versionName = appVersionName
     }
 
     val keystorePropsFile = rootProject.file("keystore.properties")
@@ -120,7 +138,7 @@ compose.desktop {
             // SQLDelight JDBC precisa de java.sql no JRE gerado pelo jlink.
             modules("java.sql")
             packageName = "Yaku"
-            packageVersion = "0.1.0"
+            packageVersion = appVersionName
             description = "Yaku (役): utilitários do dia a dia"
             copyright = "© 2026 Yaku"
             vendor = "Yaku"
