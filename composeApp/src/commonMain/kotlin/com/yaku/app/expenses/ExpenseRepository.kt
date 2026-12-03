@@ -9,10 +9,20 @@ class ExpenseRepository(private val db: YakuDatabase) {
 
     fun add(entry: ExpenseEntry) {
         db.yakuQueries.insertExpense(
-            amount = entry.amount,
+            amount_cents = entry.amountCents,
             entry_date = entry.dateIso,
             category = entry.category,
             entry_type = entry.type.name,
+        )
+    }
+
+    fun update(entry: ExpenseEntry) {
+        db.yakuQueries.updateExpense(
+            amount_cents = entry.amountCents,
+            entry_date = entry.dateIso,
+            category = entry.category,
+            entry_type = entry.type.name,
+            id = entry.id,
         )
     }
 
@@ -24,7 +34,7 @@ class ExpenseRepository(private val db: YakuDatabase) {
 private fun ExpenseEntryEntity.toModel(): ExpenseEntry =
     ExpenseEntry(
         id = id,
-        amount = amount,
+        amountCents = amount_cents,
         dateIso = entry_date,
         category = category,
         type = EntryType.valueOf(entry_type),

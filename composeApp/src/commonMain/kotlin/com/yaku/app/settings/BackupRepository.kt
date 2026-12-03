@@ -5,6 +5,7 @@ import com.yaku.app.platform.epochNowMillis
 import com.yaku.app.platform.formatUtcDateTime
 import com.yaku.app.platform.localIsoDate
 import kotlinx.datetime.TimeZone
+import kotlin.math.round
 
 class BackupRepository(
     private val db: YakuDatabase,
@@ -13,7 +14,7 @@ class BackupRepository(
     fun exportBackup(): YakuBackup {
         val expenses = db.yakuQueries.selectAllExpenses().executeAsList().map { row ->
             ExpenseBackupDto(
-                amount = row.amount,
+                amount = row.amount_cents / 100.0,
                 dateIso = row.entry_date,
                 category = row.category,
                 type = row.entry_type,
@@ -41,7 +42,16 @@ class BackupRepository(
             )
         }
         val sessionsByPlan = db.yakuQueries.selectAllWorkoutSessions().executeAsList()
-            .groupBy({ it.plan_id }, { it.finished_at })
+            .groupBy { it.plan_id }
+        val setsBySession = db.yakuQueries.selectAllWorkoutSessionSets().executeAsList()
+            .groupBy({ it.session_id }) { set ->
+                PerformedSetBackupDto(
+                    exerciseName = set.exercise_name,
+                    setNumber = set.set_number.toInt(),
+                    reps = set.reps.toInt(),
+                    loadKg = set.load_kg,
+                )
+            }
         val workoutPlans = db.yakuQueries.selectAllWorkoutPlans().executeAsList().map { plan ->
             WorkoutPlanBackupDto(
                 name = plan.name,
@@ -53,7 +63,15 @@ class BackupRepository(
                         loadKg = exercise.load_kg,
                     )
                 },
-                finishedAtEpochMillis = sessionsByPlan[plan.id].orEmpty(),
+                finishedAtEpochMillis = sessionsByPlan[plan.id].orEmpty()
+                    .filter { it.id !in setsBySession }
+                    .map { it.finished_at },
+                detailedSessions = sessionsByPlan[plan.id].orEmpty()
+                    .mapNotNull { session ->
+                        setsBySession[session.id]?.let { sets ->
+                            WorkoutSessionBackupDto(session.finished_at, sets)
+                        }
+                    },
             )
         }
         val alarms = db.yakuQueries.selectAllAlarms().executeAsList().map { row ->
@@ -98,6 +116,7 @@ class BackupRepository(
             db.yakuQueries.deleteAllCatalog()
             db.yakuQueries.deleteAllChecklist()
             db.yakuQueries.deleteAllQuickNotes()
+            db.yakuQueries.deleteAllWorkoutSessionSets()
             db.yakuQueries.deleteAllWorkoutSessions()
             db.yakuQueries.deleteAllWorkoutExercises()
             db.yakuQueries.deleteAllWorkoutPlans()
@@ -120,7 +139,7 @@ class BackupRepository(
     private fun insertAll(backup: YakuBackup) {
         backup.expenses.forEach { item ->
             db.yakuQueries.insertExpense(
-                amount = item.amount,
+                amount_cents = round(item.amount * 100).toLong(),
                 entry_date = item.dateIso,
                 category = item.category,
                 entry_type = item.type,
@@ -183,6 +202,19 @@ class BackupRepository(
             }
             plan.finishedAtEpochMillis.forEach { finishedAt ->
                 db.yakuQueries.insertWorkoutSession(plan_id = planId, finished_at = finishedAt)
+            }
+            plan.detailedSessions.forEach { session ->
+                db.yakuQueries.insertWorkoutSession(plan_id = planId, finished_at = session.finishedAtEpochMillis)
+                val sessionId = db.yakuQueries.selectLastInsertRowId().executeAsOne()
+                session.sets.forEach { set ->
+                    db.yakuQueries.insertWorkoutSessionSet(
+                        session_id = sessionId,
+                        exercise_name = set.exerciseName,
+                        set_number = set.setNumber.toLong(),
+                        reps = set.reps.toLong(),
+                        load_kg = set.loadKg,
+                    )
+                }
             }
         }
     }

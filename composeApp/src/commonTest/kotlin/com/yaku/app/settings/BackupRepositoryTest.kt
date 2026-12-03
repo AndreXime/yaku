@@ -97,6 +97,47 @@ class BackupRepositoryTest {
     }
 
     @Test
+    fun performedSetsSurviveRoundTripAndLegacyDatesStillLoad() {
+        val backup = sampleBackup().copy(
+            workoutPlans = listOf(
+                WorkoutPlanBackupDto(
+                    name = "Treino A",
+                    exercises = listOf(WorkoutExerciseBackupDto("Supino", 3, 10, 40.0)),
+                    finishedAtEpochMillis = listOf(1_000L),
+                    detailedSessions = listOf(
+                        WorkoutSessionBackupDto(
+                            finishedAtEpochMillis = 2_000L,
+                            sets = listOf(PerformedSetBackupDto("Supino", 1, 9, 42.5)),
+                        ),
+                    ),
+                ),
+            ),
+        )
+        val source = repository()
+        source.replaceWith(backup)
+        val exported = source.exportBackup()
+        assertEquals(backup.workoutPlans, exported.workoutPlans)
+
+        val target = repository()
+        target.replaceWith(decodeBackup(encodeBackup(exported)))
+        assertEquals(backup.workoutPlans, target.exportBackup().workoutPlans)
+    }
+
+    @Test
+    fun expenseAmountsRoundTripWithoutDrift() {
+        val repository = repository()
+        repository.replaceWith(
+            sampleBackup().copy(
+                expenses = listOf(
+                    ExpenseBackupDto(12.34, "2026-11-01", "Mercado", "Expense"),
+                    ExpenseBackupDto(19.99, "2026-11-02", "Lanche", "Expense"),
+                ),
+            ),
+        )
+        assertEquals(listOf(19.99, 12.34), repository.exportBackup().expenses.map { it.amount })
+    }
+
+    @Test
     fun alarmsCalendarNotesAndHubPreferencesSurviveRoundTrip() {
         val source = repository(FakeHubVisibilityStore(hidden = setOf("pdf", "qrcode")))
         val backup = sampleBackup().copy(

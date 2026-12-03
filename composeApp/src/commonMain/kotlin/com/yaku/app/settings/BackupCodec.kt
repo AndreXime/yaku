@@ -6,6 +6,8 @@ import com.yaku.app.relogio.AlarmRepeatMode
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
+private const val MaxExpenseAmount = 1.0e12
+
 private val backupJson = Json {
     prettyPrint = true
     ignoreUnknownKeys = true
@@ -21,7 +23,9 @@ fun decodeBackup(text: String): YakuBackup =
 fun validateBackup(backup: YakuBackup): String? {
     if (backup.version < 1) return "Versão de backup inválida"
     backup.expenses.forEachIndexed { index, item ->
-        if (item.amount <= 0.0) return "Gasto #$index com valor inválido"
+        if (!item.amount.isFinite() || item.amount < 0.01 || item.amount > MaxExpenseAmount) {
+            return "Gasto #$index com valor inválido"
+        }
         if (item.dateIso.isBlank()) return "Gasto #$index sem data"
         if (item.category.isBlank()) return "Gasto #$index sem categoria"
         if (item.type !in setOf("Income", "Expense")) return "Gasto #$index com tipo inválido"
@@ -66,6 +70,16 @@ fun validateBackup(backup: YakuBackup): String? {
             }
             if (exercise.loadKg < 0.0 || !exercise.loadKg.isFinite()) {
                 return "Treino #$index, exercício #$exerciseIndex com carga inválida"
+            }
+        }
+        plan.detailedSessions.forEachIndexed { sessionIndex, session ->
+            session.sets.forEach { set ->
+                if (set.exerciseName.isBlank() || set.setNumber < 1 || set.reps < 0) {
+                    return "Treino #$index, sessão #$sessionIndex com série inválida"
+                }
+                if (set.loadKg < 0.0 || !set.loadKg.isFinite()) {
+                    return "Treino #$index, sessão #$sessionIndex com carga inválida"
+                }
             }
         }
     }

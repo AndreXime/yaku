@@ -8,7 +8,7 @@ CREATE TABLE catalogItem (
 
 CREATE TABLE expenseEntry (
   id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
-  amount REAL NOT NULL,
+  amount_cents INTEGER NOT NULL,
   entry_date TEXT NOT NULL,
   category TEXT NOT NULL,
   entry_type TEXT NOT NULL
@@ -42,8 +42,13 @@ selectAllExpenses:
 SELECT * FROM expenseEntry ORDER BY entry_date DESC, id DESC;
 
 insertExpense:
-INSERT INTO expenseEntry(amount, entry_date, category, entry_type)
+INSERT INTO expenseEntry(amount_cents, entry_date, category, entry_type)
 VALUES (?, ?, ?, ?);
+
+updateExpense:
+UPDATE expenseEntry
+SET amount_cents = ?, entry_date = ?, category = ?, entry_type = ?
+WHERE id = ?;
 
 deleteExpense:
 DELETE FROM expenseEntry WHERE id = ?;
@@ -75,6 +80,9 @@ INSERT INTO checklistItem(body, done) VALUES (?, ?);
 
 setChecklistDone:
 UPDATE checklistItem SET done = ? WHERE id = ?;
+
+updateChecklistBody:
+UPDATE checklistItem SET body = ? WHERE id = ?;
 
 deleteChecklist:
 DELETE FROM checklistItem WHERE id = ?;
@@ -246,6 +254,36 @@ DELETE FROM workoutSession WHERE plan_id = ?;
 
 selectAllWorkoutSessions:
 SELECT * FROM workoutSession ORDER BY id ASC;
+
+CREATE TABLE workoutSessionSet (
+  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  session_id INTEGER NOT NULL,
+  exercise_name TEXT NOT NULL,
+  set_number INTEGER NOT NULL,
+  reps INTEGER NOT NULL,
+  load_kg REAL NOT NULL DEFAULT 0
+);
+
+insertWorkoutSessionSet:
+INSERT INTO workoutSessionSet(session_id, exercise_name, set_number, reps, load_kg)
+VALUES (?, ?, ?, ?, ?);
+
+selectAllWorkoutSessionSets:
+SELECT * FROM workoutSessionSet ORDER BY id ASC;
+
+selectSessionSetsByPlan:
+SELECT workoutSessionSet.*
+FROM workoutSessionSet
+JOIN workoutSession ON workoutSession.id = workoutSessionSet.session_id
+WHERE workoutSession.plan_id = ?
+ORDER BY workoutSessionSet.id ASC;
+
+deleteSessionSetsByPlan:
+DELETE FROM workoutSessionSet
+WHERE session_id IN (SELECT id FROM workoutSession WHERE plan_id = ?);
+
+deleteAllWorkoutSessionSets:
+DELETE FROM workoutSessionSet;
 
 selectLastInsertRowId:
 SELECT last_insert_rowid() AS id;

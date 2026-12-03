@@ -1,0 +1,24 @@
+CREATE TABLE expenseEntry_new (
+  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  amount_cents INTEGER NOT NULL,
+  entry_date TEXT NOT NULL,
+  category TEXT NOT NULL,
+  entry_type TEXT NOT NULL
+);
+
+INSERT INTO expenseEntry_new(id, amount_cents, entry_date, category, entry_type)
+SELECT id, CAST(ROUND(amount * 100) AS INTEGER), entry_date, category, entry_type
+FROM expenseEntry;
+
+DROP TABLE expenseEntry;
+
+ALTER TABLE expenseEntry_new RENAME TO expenseEntry;
+
+CREATE TABLE workoutSessionSet (
+  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  session_id INTEGER NOT NULL,
+  exercise_name TEXT NOT NULL,
+  set_number INTEGER NOT NULL,
+  reps INTEGER NOT NULL,
+  load_kg REAL NOT NULL DEFAULT 0
+);

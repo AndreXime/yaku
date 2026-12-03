@@ -71,6 +71,21 @@ data class WorkoutPlanBackupDto(
     val name: String,
     val exercises: List<WorkoutExerciseBackupDto> = emptyList(),
     val finishedAtEpochMillis: List<Long> = emptyList(),
+    val detailedSessions: List<WorkoutSessionBackupDto> = emptyList(),
+)
+
+@Serializable
+data class WorkoutSessionBackupDto(
+    val finishedAtEpochMillis: Long,
+    val sets: List<PerformedSetBackupDto> = emptyList(),
+)
+
+@Serializable
+data class PerformedSetBackupDto(
+    val exerciseName: String,
+    val setNumber: Int,
+    val reps: Int,
+    val loadKg: Double,
 )
 
 @Serializable

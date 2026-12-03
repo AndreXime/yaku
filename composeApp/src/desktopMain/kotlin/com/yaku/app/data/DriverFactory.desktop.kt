@@ -22,7 +22,7 @@ actual class DriverFactory {
     }
 }
 
-private fun migrateOrCreate(driver: SqlDriver) {
+internal fun migrateOrCreate(driver: SqlDriver) {
     val schema = YakuDatabase.Schema
     val currentVersion = readUserVersion(driver)
 
@@ -33,20 +33,13 @@ private fun migrateOrCreate(driver: SqlDriver) {
 
     // Bancos legados podem ter tabelas sem user_version alinhado.
     // Garante o schema atual de forma idempotente.
+    if (!tableExists(driver, "expenseEntry") && tableExists(driver, "expenseEntry_new")) {
+        driver.execute(null, "ALTER TABLE expenseEntry_new RENAME TO expenseEntry", 0)
+    }
     if (!tableExists(driver, "expenseEntry")) {
-        driver.execute(
-            null,
-            """
-            CREATE TABLE expenseEntry (
-              id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
-              amount REAL NOT NULL,
-              entry_date TEXT NOT NULL,
-              category TEXT NOT NULL,
-              entry_type TEXT NOT NULL
-            )
-            """.trimIndent(),
-            0,
-        )
+        driver.execute(null, createExpenseEntrySql("expenseEntry"), 0)
+    } else if (columnExists(driver, "expenseEntry", "amount")) {
+        migrateExpenseAmountToCents(driver)
     }
 
     if (!tableExists(driver, "exchangeRateCache")) {
@@ -188,10 +181,65 @@ private fun migrateOrCreate(driver: SqlDriver) {
         )
     }
 
+    if (!tableExists(driver, "workoutSessionSet")) {
+        driver.execute(
+            null,
+            """
+            CREATE TABLE workoutSessionSet (
+              id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+              session_id INTEGER NOT NULL,
+              exercise_name TEXT NOT NULL,
+              set_number INTEGER NOT NULL,
+              reps INTEGER NOT NULL,
+              load_kg REAL NOT NULL DEFAULT 0
+            )
+            """.trimIndent(),
+            0,
+        )
+    }
+
     if (currentVersion < schema.version) {
         writeUserVersion(driver, schema.version.toLong())
     }
 }
+
+private fun createExpenseEntrySql(tableName: String): String =
+    """
+    CREATE TABLE $tableName (
+      id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+      amount_cents INTEGER NOT NULL,
+      entry_date TEXT NOT NULL,
+      category TEXT NOT NULL,
+      entry_type TEXT NOT NULL
+    )
+    """.trimIndent()
+
+// Reexecutável: se o processo cair no meio, a próxima abertura retoma sem perder dados.
+private fun migrateExpenseAmountToCents(driver: SqlDriver) {
+    driver.execute(null, "DROP TABLE IF EXISTS expenseEntry_new", 0)
+    driver.execute(null, createExpenseEntrySql("expenseEntry_new"), 0)
+    driver.execute(
+        null,
+        """
+        INSERT INTO expenseEntry_new(id, amount_cents, entry_date, category, entry_type)
+        SELECT id, CAST(ROUND(amount * 100) AS INTEGER), entry_date, category, entry_type
+        FROM expenseEntry
+        """.trimIndent(),
+        0,
+    )
+    driver.execute(null, "DROP TABLE expenseEntry", 0)
+    driver.execute(null, "ALTER TABLE expenseEntry_new RENAME TO expenseEntry", 0)
+}
+
+private fun columnExists(driver: SqlDriver, tableName: String, columnName: String): Boolean =
+    driver.executeQuery(
+        identifier = null,
+        sql = "SELECT 1 FROM pragma_table_info('$tableName') WHERE name = ?",
+        mapper = { cursor -> QueryResult.Value(cursor.next().value) },
+        parameters = 1,
+    ) {
+        bindString(0, columnName)
+    }.value
 
 private fun readUserVersion(driver: SqlDriver): Long =
     driver.executeQuery(

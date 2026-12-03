@@ -1,5 +1,6 @@
 package com.yaku.app.expenses
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -28,12 +30,13 @@ import com.yaku.app.platform.formatIsoDateBr
 import com.yaku.app.platform.localIsoDate
 import com.yaku.app.platform.parseDateBrToIso
 import com.yaku.app.ui.VerticalLazyContainer
+import com.yaku.app.ui.WashiConfirmDialog
 import com.yaku.app.ui.WashiFilterChip
 import com.yaku.app.ui.WashiHairline
 import com.yaku.app.ui.WashiListRow
 import com.yaku.app.ui.WashiPrimaryButton
 import com.yaku.app.ui.WashiSheetHeader
-import kotlin.math.round
+import com.yaku.app.ui.WashiTextButton
 
 @Composable
 fun ExpensesScreen(
@@ -42,19 +45,44 @@ fun ExpensesScreen(
 ) {
     val repository = remember(database) { ExpenseRepository(database) }
     var entries by remember { mutableStateOf(repository.getAll()) }
+    var monthFilter by rememberSaveable { mutableStateOf<String?>(null) }
+    var editingId by rememberSaveable { mutableStateOf<Long?>(null) }
     var amountInput by rememberSaveable { mutableStateOf("") }
     var dateInput by rememberSaveable { mutableStateOf(formatIsoDateBr(localIsoDate())) }
     var categoryInput by rememberSaveable { mutableStateOf("") }
     var entryType by rememberSaveable { mutableStateOf(EntryType.Expense) }
+    var confirmingDelete by remember { mutableStateOf(false) }
 
     fun refresh() {
         entries = repository.getAll()
     }
 
-    val balance = calculateBalance(entries)
-    val amount = parseMoneyInput(amountInput)
+    fun resetForm() {
+        editingId = null
+        amountInput = ""
+        categoryInput = ""
+        dateInput = formatIsoDateBr(localIsoDate())
+    }
+
+    fun startEditing(entry: ExpenseEntry) {
+        editingId = entry.id
+        amountInput = formatCents(entry.amountCents, thousandsSeparator = false)
+        dateInput = formatIsoDateBr(entry.dateIso)
+        categoryInput = entry.category
+        entryType = entry.type
+    }
+
+    val months = availableMonths(entries)
+    val activeMonth = monthFilter?.takeIf { it in months }
+    val visibleEntries = filterByMonth(entries, activeMonth)
+    val balanceCents = calculateBalanceCents(visibleEntries)
+    val expenseTotals = totalsByCategory(visibleEntries, EntryType.Expense)
+    val incomeTotals = totalsByCategory(visibleEntries, EntryType.Income)
+
+    val amountCents = parseMoneyCents(amountInput)
     val dateIso = parseDateBrToIso(dateInput)
-    val amountInvalid = amountInput.isNotBlank() && amount == null
+    val amountInvalid = amountInput.isNotBlank() && amountCents == null
+    val editing = entries.firstOrNull { it.id == editingId }
 
     VerticalLazyContainer(
         modifier = modifier.fillMaxSize(),
@@ -70,12 +98,12 @@ fun ExpensesScreen(
         item {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    text = "Saldo atual",
+                    text = activeMonth?.let { "Saldo de ${formatMonthBr(it)}" } ?: "Saldo atual",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
-                    text = "R$ ${balance.formatMoney()}",
+                    text = formatBrl(balanceCents),
                     style = MaterialTheme.typography.headlineMedium.copy(
                         fontFamily = FontFamily.Monospace,
                     ),
@@ -83,7 +111,40 @@ fun ExpensesScreen(
                 )
             }
         }
+        if (months.isNotEmpty()) {
+            item {
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    WashiFilterChip(
+                        selected = activeMonth == null,
+                        onClick = { monthFilter = null },
+                        label = "Todos",
+                    )
+                    months.forEach { month ->
+                        WashiFilterChip(
+                            selected = activeMonth == month,
+                            onClick = { monthFilter = month },
+                            label = formatMonthBr(month),
+                        )
+                    }
+                }
+            }
+        }
+        if (expenseTotals.isNotEmpty()) {
+            item { CategoryTotalsSection(title = "Saídas por categoria", totals = expenseTotals) }
+        }
+        if (incomeTotals.isNotEmpty()) {
+            item { CategoryTotalsSection(title = "Entradas por categoria", totals = incomeTotals) }
+        }
         item { WashiHairline() }
+        item {
+            Text(
+                text = if (editing == null) "Novo lançamento" else "Editar lançamento",
+                style = MaterialTheme.typography.titleMedium,
+            )
+        }
         item {
             OutlinedTextField(
                 value = amountInput,
@@ -140,25 +201,42 @@ fun ExpensesScreen(
         }
         item {
             WashiPrimaryButton(
-                text = "Salvar lançamento",
+                text = if (editing == null) "Salvar lançamento" else "Salvar alterações",
                 onClick = {
-                    if (amount != null && dateIso != null) {
-                        repository.add(
-                            ExpenseEntry(
-                                amount = amount,
-                                dateIso = dateIso,
-                                category = categoryInput.trim(),
-                                type = entryType,
-                            ),
+                    if (amountCents != null && dateIso != null) {
+                        val entry = ExpenseEntry(
+                            id = editing?.id ?: 0L,
+                            amountCents = amountCents,
+                            dateIso = dateIso,
+                            category = categoryInput.trim(),
+                            type = entryType,
                         )
-                        amountInput = ""
-                        categoryInput = ""
+                        if (editing == null) repository.add(entry) else repository.update(entry)
+                        resetForm()
                         refresh()
                     }
                 },
-                enabled = amount != null && dateIso != null && categoryInput.isNotBlank(),
+                enabled = amountCents != null && dateIso != null && categoryInput.isNotBlank(),
                 modifier = Modifier.fillMaxWidth(),
             )
+        }
+        if (editing != null) {
+            item {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    WashiTextButton(
+                        text = "Cancelar edição",
+                        onClick = ::resetForm,
+                        modifier = Modifier.weight(1f),
+                        lacquer = false,
+                    )
+                    WashiTextButton(
+                        text = "Excluir lançamento",
+                        onClick = { confirmingDelete = true },
+                        modifier = Modifier.weight(1f),
+                        lacquer = true,
+                    )
+                }
+            }
         }
 
         item {
@@ -170,7 +248,7 @@ fun ExpensesScreen(
             )
         }
 
-        if (entries.isEmpty()) {
+        if (visibleEntries.isEmpty()) {
             item {
                 Text(
                     text = "Nenhum lançamento",
@@ -183,12 +261,57 @@ fun ExpensesScreen(
                 )
             }
         } else {
-            items(entries, key = { it.id }) { entry ->
-                val trailing = "${if (entry.type == EntryType.Income) "+" else "-"}R$ ${entry.amount.formatMoney()}"
+            item {
+                Text(
+                    text = "Toque em um lançamento para editar ou excluir.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            items(visibleEntries, key = { it.id }) { entry ->
+                val sign = if (entry.type == EntryType.Income) "+" else "-"
                 WashiListRow(
                     title = entry.category,
                     subtitle = "${formatIsoDateBr(entry.dateIso)} · ${entry.type.label()}",
-                    trailing = trailing,
+                    trailing = "$sign${formatBrl(entry.amountCents)}",
+                    onClick = { startEditing(entry) },
+                )
+            }
+        }
+    }
+
+    val entryToDelete = editing
+    if (confirmingDelete && entryToDelete != null) {
+        WashiConfirmDialog(
+            title = "Excluir lançamento?",
+            message = "${entryToDelete.category}, ${formatBrl(entryToDelete.amountCents)}. " +
+                "Essa ação não pode ser desfeita.",
+            confirmLabel = "Excluir",
+            onConfirm = {
+                repository.delete(entryToDelete.id)
+                confirmingDelete = false
+                resetForm()
+                refresh()
+            },
+            onDismiss = { confirmingDelete = false },
+        )
+    }
+}
+
+@Composable
+private fun CategoryTotalsSection(title: String, totals: List<CategoryTotal>) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(title, style = MaterialTheme.typography.titleSmall)
+        totals.forEach { total ->
+            Row(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = total.category,
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    text = formatBrl(total.cents),
+                    style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
                 )
             }
         }
@@ -198,11 +321,4 @@ fun ExpensesScreen(
 private fun EntryType.label(): String = when (this) {
     EntryType.Income -> "Entrada"
     EntryType.Expense -> "Saída"
-}
-
-private fun Double.formatMoney(): String {
-    val cents = round(this * 100.0).toLong()
-    val whole = cents / 100
-    val fraction = (cents % 100).toString().padStart(2, '0')
-    return "$whole,$fraction"
 }

@@ -7,13 +7,13 @@ enum class EntryType {
 
 data class ExpenseEntry(
     val id: Long = 0,
-    val amount: Double,
+    val amountCents: Long,
     val dateIso: String,
     val category: String,
     val type: EntryType,
 )
 
-fun calculateBalance(entries: List<ExpenseEntry>): Double =
+fun calculateBalanceCents(entries: List<ExpenseEntry>): Long =
     entries.sumOf { entry ->
-        if (entry.type == EntryType.Income) entry.amount else -entry.amount
+        if (entry.type == EntryType.Income) entry.amountCents else -entry.amountCents
     }
