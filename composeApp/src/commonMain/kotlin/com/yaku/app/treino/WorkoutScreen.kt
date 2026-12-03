@@ -168,8 +168,8 @@ fun WorkoutScreen(
         is WorkoutRoute.Session -> plans.firstOrNull { it.id == current.planId }?.let { plan ->
             WorkoutSessionView(
                 plan = plan,
-                onFinish = {
-                    repository.recordSession(plan.id, epochNowMillis())
+                onFinish = { performedSets ->
+                    repository.recordSession(plan.id, epochNowMillis(), performedSets)
                     refresh()
                     route = WorkoutRoute.Plan(plan.id)
                 },

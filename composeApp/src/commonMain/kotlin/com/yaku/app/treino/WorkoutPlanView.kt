@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.yaku.app.platform.formatLocalDateBr
 import com.yaku.app.ui.VerticalScrollContainer
+import com.yaku.app.ui.WashiConfirmDialog
 import com.yaku.app.ui.WashiHairline
 import com.yaku.app.ui.WashiPrimaryButton
 import com.yaku.app.ui.WashiSheetHeader
@@ -57,6 +58,8 @@ fun WorkoutPlanView(
     var draft by rememberSaveable(plan.id, stateSaver = ExerciseDraftSaver) {
         mutableStateOf<WorkoutExercise?>(null)
     }
+    var exerciseToRemoveId by rememberSaveable(plan.id) { mutableStateOf<Long?>(null) }
+    var confirmingDelete by rememberSaveable(plan.id) { mutableStateOf(false) }
     val sessions = remember(plan.id, plan.lastFinishedAtEpochMillis) {
         repository.recentSessions(plan.id)
     }
@@ -129,10 +132,7 @@ fun WorkoutPlanView(
                 )
                 WashiTextButton(
                     text = "Remover",
-                    onClick = {
-                        repository.deleteExercise(exercise.id)
-                        onChanged()
-                    },
+                    onClick = { exerciseToRemoveId = exercise.id },
                     lacquer = true,
                 )
             }
@@ -179,10 +179,17 @@ fun WorkoutPlanView(
             )
         } else {
             sessions.forEach { session ->
-                Text(
-                    text = formatLocalDateBr(session.finishedAtEpochMillis),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
+                Column {
+                    Text(
+                        text = formatLocalDateBr(session.finishedAtEpochMillis),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Text(
+                        text = describeSession(session),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
 
@@ -190,9 +197,37 @@ fun WorkoutPlanView(
 
         WashiTextButton(
             text = "Excluir treino",
-            onClick = onDeleted,
+            onClick = { confirmingDelete = true },
             modifier = Modifier.fillMaxWidth(),
             lacquer = true,
+        )
+    }
+
+    val exerciseToRemove = plan.exercises.firstOrNull { it.id == exerciseToRemoveId }
+    if (exerciseToRemove != null) {
+        WashiConfirmDialog(
+            title = "Remover exercício?",
+            message = "${exerciseToRemove.name} sai deste treino.",
+            confirmLabel = "Remover",
+            onConfirm = {
+                repository.deleteExercise(exerciseToRemove.id)
+                exerciseToRemoveId = null
+                onChanged()
+            },
+            onDismiss = { exerciseToRemoveId = null },
+        )
+    }
+
+    if (confirmingDelete) {
+        WashiConfirmDialog(
+            title = "Excluir treino?",
+            message = "${plan.name}, com exercícios e histórico, será apagado. Essa ação não pode ser desfeita.",
+            confirmLabel = "Excluir",
+            onConfirm = {
+                confirmingDelete = false
+                onDeleted()
+            },
+            onDismiss = { confirmingDelete = false },
         )
     }
 }
@@ -264,6 +299,3 @@ private fun ExerciseEditor(
         }
     }
 }
-
-private fun formatLoadInput(loadKg: Double): String =
-    if (loadKg == 0.0) "" else formatLoadKg(loadKg).removeSuffix("kg")
