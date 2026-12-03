@@ -36,6 +36,21 @@ class ChecklistRepositoryTest {
     }
 
     @Test
+    fun renameChangesTheTextAndKeepsDoneState() {
+        val repository = repository()
+        repository.add("Comprar tina")
+        val item = repository.getAll().single()
+        repository.setDone(item.id, done = true)
+
+        repository.rename(item.id, "  Comprar tinta  ")
+
+        val renamed = repository.getAll().single()
+        assertEquals("Comprar tinta", renamed.body)
+        assertTrue(renamed.done)
+        assertFailsWith<IllegalArgumentException> { repository.rename(item.id, " ") }
+    }
+
+    @Test
     fun addRejectsBlank() {
         val repository = repository()
         assertFailsWith<IllegalArgumentException> {

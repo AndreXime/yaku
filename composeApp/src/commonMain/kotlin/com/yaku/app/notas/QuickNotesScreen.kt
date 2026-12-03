@@ -10,6 +10,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -22,13 +23,18 @@ import androidx.compose.ui.unit.dp
 import com.yaku.app.data.YakuDatabase
 import com.yaku.app.platform.epochNowMillis
 import com.yaku.app.platform.formatLocalDateBr
+import com.yaku.app.platform.matchesSearch
 import com.yaku.app.ui.VerticalLazyContainer
 import com.yaku.app.ui.VerticalScrollContainer
+import com.yaku.app.ui.WashiConfirmDialog
 import com.yaku.app.ui.WashiHairline
 import com.yaku.app.ui.WashiPrimaryButton
 import com.yaku.app.ui.WashiSheetHeader
 import com.yaku.app.ui.WashiTextButton
 import com.yaku.app.ui.YakuBackHandler
+import kotlinx.coroutines.delay
+
+private const val AutosaveDelayMillis = 600L
 
 private val QuickNoteDraftSaver = Saver<QuickNote?, Any>(
     save = { note -> note?.let { listOf(it.id, it.title, it.body, it.updatedAtEpochMillis) } },
@@ -51,10 +57,36 @@ fun QuickNotesScreen(
     val repository = remember(database) { QuickNoteRepository(database) }
     var notes by remember { mutableStateOf(repository.list()) }
     var draft by rememberSaveable(stateSaver = QuickNoteDraftSaver) { mutableStateOf<QuickNote?>(null) }
-    YakuBackHandler(enabled = draft != null) { draft = null }
+    var query by rememberSaveable { mutableStateOf("") }
+    var confirmingDelete by remember { mutableStateOf(false) }
 
     fun refresh() {
         notes = repository.list()
+    }
+
+    fun persist(note: QuickNote): Long? {
+        if (note.isBlank()) return null
+        val stored = notes.firstOrNull { it.id == note.id }
+        val unchanged = stored != null && stored.title == note.title.trim() && stored.body == note.body
+        if (unchanged) return note.id
+        val id = repository.save(note, epochNowMillis())
+        refresh()
+        return id
+    }
+
+    fun closeEditor() {
+        draft?.let(::persist)
+        draft = null
+    }
+
+    YakuBackHandler(enabled = draft != null) { closeEditor() }
+
+    val editing = draft
+    LaunchedEffect(editing?.title, editing?.body) {
+        val note = draft ?: return@LaunchedEffect
+        delay(AutosaveDelayMillis)
+        val id = persist(note)
+        if (id != null && note.id == 0L) draft = draft?.copy(id = id)
     }
 
     val current = draft
@@ -62,25 +94,32 @@ fun QuickNotesScreen(
         QuickNoteEditor(
             draft = current,
             onDraftChange = { draft = it },
-            onSave = {
-                repository.save(it, epochNowMillis())
-                draft = null
-                refresh()
-            },
+            onDone = ::closeEditor,
             onDelete = if (current.id != 0L) {
-                {
-                    repository.delete(current.id)
-                    draft = null
-                    refresh()
-                }
+                { confirmingDelete = true }
             } else {
                 null
             },
-            onCancel = { draft = null },
             modifier = modifier,
         )
+        if (confirmingDelete) {
+            WashiConfirmDialog(
+                title = "Excluir nota?",
+                message = "Essa ação não pode ser desfeita.",
+                confirmLabel = "Excluir",
+                onConfirm = {
+                    repository.delete(current.id)
+                    confirmingDelete = false
+                    draft = null
+                    refresh()
+                },
+                onDismiss = { confirmingDelete = false },
+            )
+        }
         return
     }
+
+    val visibleNotes = notes.filter { matchesSearch(query, it.title, it.body) }
 
     VerticalLazyContainer(
         modifier = modifier,
@@ -100,17 +139,28 @@ fun QuickNotesScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
+        if (notes.isNotEmpty()) {
+            item {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    label = { Text("Buscar nas notas") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                )
+            }
+        }
         item { WashiHairline() }
-        if (notes.isEmpty()) {
+        if (visibleNotes.isEmpty()) {
             item {
                 Text(
-                    text = "Nenhuma nota ainda.",
+                    text = if (notes.isEmpty()) "Nenhuma nota ainda." else "Nenhuma nota encontrada.",
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         } else {
-            items(notes) { note ->
+            items(visibleNotes, key = { it.id }) { note ->
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -148,8 +198,7 @@ fun QuickNotesScreen(
 private fun QuickNoteEditor(
     draft: QuickNote,
     onDraftChange: (QuickNote) -> Unit,
-    onSave: (QuickNote) -> Unit,
-    onCancel: () -> Unit,
+    onDone: () -> Unit,
     onDelete: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
@@ -160,9 +209,9 @@ private fun QuickNoteEditor(
     ) {
         WashiSheetHeader(
             title = if (draft.id == 0L) "Nova nota" else "Editar nota",
-            subtitle = "Notas rápidas",
+            subtitle = "Salva automaticamente enquanto você escreve",
             backLabel = "Voltar para notas rápidas",
-            onBack = onCancel,
+            onBack = onDone,
         )
         OutlinedTextField(
             value = draft.title,
@@ -179,10 +228,9 @@ private fun QuickNoteEditor(
             minLines = 8,
         )
         WashiPrimaryButton(
-            text = "Salvar",
-            onClick = { onSave(draft) },
+            text = "Concluir",
+            onClick = onDone,
             modifier = Modifier.fillMaxWidth(),
-            enabled = !draft.isBlank(),
         )
         if (onDelete != null) {
             WashiTextButton(

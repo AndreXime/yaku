@@ -1,5 +1,6 @@
 package com.yaku.app.checklist
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -36,6 +37,8 @@ fun ChecklistScreen(
     val repository = remember(database) { ChecklistRepository(database) }
     var items by remember { mutableStateOf(repository.getAll()) }
     var draft by rememberSaveable { mutableStateOf("") }
+    var editingId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var editText by rememberSaveable { mutableStateOf("") }
 
     fun refresh() {
         items = repository.getAll()
@@ -49,7 +52,7 @@ fun ChecklistScreen(
         item {
             WashiSheetHeader(
                 title = "Checklist rápida",
-                subtitle = "Lista local simples",
+                subtitle = "Toque no texto de um item para editar",
             )
         }
         item {
@@ -96,7 +99,36 @@ fun ChecklistScreen(
                 )
             }
         } else {
-            items(items) { item ->
+            items(items, key = { it.id }) { item ->
+                if (editingId == item.id) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(
+                            value = editText,
+                            onValueChange = { editText = it },
+                            label = { Text("Editar item") },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            WashiTextButton(
+                                text = "Salvar",
+                                onClick = {
+                                    repository.rename(item.id, editText)
+                                    editingId = null
+                                    refresh()
+                                },
+                                enabled = editText.isNotBlank(),
+                                lacquer = true,
+                            )
+                            WashiTextButton(
+                                text = "Cancelar",
+                                onClick = { editingId = null },
+                                lacquer = false,
+                            )
+                        }
+                    }
+                    return@items
+                }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -123,7 +155,12 @@ fun ChecklistScreen(
                         } else {
                             MaterialTheme.colorScheme.onSurface
                         },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier
+                            .weight(1f)
+                            .clickable {
+                                editingId = item.id
+                                editText = item.body
+                            },
                     )
                     WashiTextButton(
                         text = "Apagar",

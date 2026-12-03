@@ -7,10 +7,11 @@ class QuickNoteRepository(private val db: YakuDatabase) {
     fun list(): List<QuickNote> =
         db.yakuQueries.selectAllQuickNotes().executeAsList().map { it.toModel() }
 
-    fun save(note: QuickNote, nowMillis: Long) {
+    fun save(note: QuickNote, nowMillis: Long): Long {
         val title = note.title.trim()
         if (note.id == 0L) {
             db.yakuQueries.insertQuickNote(title = title, body = note.body, updated_at = nowMillis)
+            return db.yakuQueries.selectLastInsertRowId().executeAsOne()
         } else {
             db.yakuQueries.updateQuickNote(
                 title = title,
@@ -18,6 +19,7 @@ class QuickNoteRepository(private val db: YakuDatabase) {
                 updated_at = nowMillis,
                 id = note.id,
             )
+            return note.id
         }
     }
 

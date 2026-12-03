@@ -17,6 +17,12 @@ class ChecklistRepository(private val db: YakuDatabase) {
         db.yakuQueries.setChecklistDone(done = if (done) 1 else 0, id = id)
     }
 
+    fun rename(id: Long, body: String) {
+        val trimmed = body.trim()
+        require(trimmed.isNotEmpty()) { "body must not be blank" }
+        db.yakuQueries.updateChecklistBody(body = trimmed, id = id)
+    }
+
     fun delete(id: Long) {
         db.yakuQueries.deleteChecklist(id)
     }

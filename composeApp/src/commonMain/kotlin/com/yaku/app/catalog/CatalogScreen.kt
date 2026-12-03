@@ -23,7 +23,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.yaku.app.data.YakuDatabase
+import com.yaku.app.platform.matchesSearch
 import com.yaku.app.ui.VerticalLazyContainer
+import com.yaku.app.ui.WashiConfirmDialog
 import com.yaku.app.ui.WashiFilterChip
 import com.yaku.app.ui.WashiHairline
 import com.yaku.app.ui.WashiListRow
@@ -44,12 +46,38 @@ fun CatalogScreen(
     var status by rememberSaveable { mutableStateOf(CatalogStatus.WantTo) }
     var ratingDraft by rememberSaveable { mutableStateOf("") }
     var completingId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var editingId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var editRating by rememberSaveable { mutableStateOf("") }
+    var confirmingDelete by remember { mutableStateOf(false) }
 
     fun refresh() {
         items = repository.getAll()
     }
 
-    val visibleItems = items.filter { filter == null || it.status == filter }
+    fun resetForm() {
+        editingId = null
+        title = ""
+        category = ""
+        status = CatalogStatus.WantTo
+        editRating = ""
+    }
+
+    fun startEditing(item: CatalogItem) {
+        editingId = item.id
+        title = item.title
+        category = item.category
+        status = item.status
+        editRating = item.rating?.toString().orEmpty()
+    }
+
+    val visibleItems = items.filter { item ->
+        (filter == null || item.status == filter) &&
+            matchesSearch(query, item.title, displayCatalogCategory(item.category))
+    }
+    val editing = items.firstOrNull { it.id == editingId }
+    val editRatingValue = editRating.toIntOrNull()?.takeIf { it in 1..5 }
+    val editRatingInvalid = status == CatalogStatus.Done && editRating.isNotEmpty() && editRatingValue == null
 
     VerticalLazyContainer(
         modifier = modifier.fillMaxSize(),
@@ -78,11 +106,20 @@ fun CatalogScreen(
                 }
             }
         }
+        item {
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                label = { Text("Buscar por título ou tipo") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+            )
+        }
         item { WashiHairline() }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    text = "Novo item",
+                    text = if (editing == null) "Novo item" else "Editar item",
                     style = MaterialTheme.typography.titleMedium,
                 )
                 OutlinedTextField(
@@ -109,23 +146,50 @@ fun CatalogScreen(
                         )
                     }
                 }
+                if (editing != null && status == CatalogStatus.Done) {
+                    OutlinedTextField(
+                        value = editRating,
+                        onValueChange = { editRating = it.filter(Char::isDigit).take(1) },
+                        label = { Text("Nota de 1 a 5 (opcional)") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        isError = editRatingInvalid,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    )
+                }
                 WashiPrimaryButton(
-                    text = "Adicionar",
+                    text = if (editing == null) "Adicionar" else "Salvar alterações",
                     onClick = {
-                        repository.add(
-                            CatalogItem(
-                                title = title.trim(),
-                                category = category.trim().ifEmpty { "Geral" },
-                                status = status,
-                            ),
+                        val base = CatalogItem(
+                            id = editing?.id ?: 0L,
+                            title = title.trim(),
+                            category = category.trim().ifEmpty { "Geral" },
+                            status = status,
+                            rating = if (status == CatalogStatus.Done) editRatingValue else null,
                         )
-                        title = ""
-                        category = ""
+                        if (editing == null) repository.add(base) else repository.update(base)
+                        resetForm()
                         refresh()
                     },
-                    enabled = title.isNotBlank(),
+                    enabled = title.isNotBlank() && !editRatingInvalid,
                     modifier = Modifier.fillMaxWidth(),
                 )
+                if (editing != null) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        WashiTextButton(
+                            text = "Cancelar edição",
+                            onClick = ::resetForm,
+                            modifier = Modifier.weight(1f),
+                            lacquer = false,
+                        )
+                        WashiTextButton(
+                            text = "Excluir item",
+                            onClick = { confirmingDelete = true },
+                            modifier = Modifier.weight(1f),
+                            lacquer = true,
+                        )
+                    }
+                }
             }
         }
 
@@ -140,11 +204,11 @@ fun CatalogScreen(
         if (visibleItems.isEmpty()) {
             item {
                 Text(
-                    text = "Catálogo vazio",
+                    text = if (items.isEmpty()) "Catálogo vazio" else "Nada encontrado",
                     style = MaterialTheme.typography.bodyLarge,
                 )
                 Text(
-                    text = "Adicione um item para começar.",
+                    text = if (items.isEmpty()) "Adicione um item para começar." else "Ajuste a busca ou o filtro.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -157,6 +221,7 @@ fun CatalogScreen(
                     WashiListRow(
                         title = item.title,
                         subtitle = subtitle,
+                        onClick = { startEditing(item) },
                     )
                     if (item.status != CatalogStatus.Done) {
                         if (completingId == item.id) {
@@ -194,6 +259,22 @@ fun CatalogScreen(
                 }
             }
         }
+    }
+
+    val itemToDelete = editing
+    if (confirmingDelete && itemToDelete != null) {
+        WashiConfirmDialog(
+            title = "Excluir item?",
+            message = "\"${itemToDelete.title}\" será removido do catálogo.",
+            confirmLabel = "Excluir",
+            onConfirm = {
+                repository.delete(itemToDelete.id)
+                confirmingDelete = false
+                resetForm()
+                refresh()
+            },
+            onDismiss = { confirmingDelete = false },
+        )
     }
 }
 
