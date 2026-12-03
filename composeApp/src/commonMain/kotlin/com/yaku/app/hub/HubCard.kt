@@ -32,7 +32,7 @@ data class HubCard(
 
 val hubCards = listOf(
     HubCard(
-        title = "Controle de gastos",
+        title = "Gastos",
         description = "Entradas, saídas e saldo atualizado.",
         destination = YakuScreen.Expenses,
         icon = Icons.Filled.AccountBalanceWallet,
@@ -44,7 +44,7 @@ val hubCards = listOf(
         icon = Icons.AutoMirrored.Filled.MenuBook,
     ),
     HubCard(
-        title = "Gerador de senhas",
+        title = "Senhas",
         description = "Crie senhas com tamanho e opções.",
         destination = YakuScreen.Passwords,
         icon = Icons.Filled.VpnKey,
@@ -147,5 +147,12 @@ val hubCards = listOf(
     ),
 )
 
+private val legacyScreenTitles = mapOf(
+    "Controle de gastos" to YakuScreen.Expenses,
+    "Gerador de senhas" to YakuScreen.Passwords,
+)
+
 fun yakuScreenFromTitle(title: String): YakuScreen =
-    hubCards.firstOrNull { it.destination.title == title }?.destination ?: YakuScreen.Home
+    hubCards.firstOrNull { it.destination.title == title }?.destination
+        ?: legacyScreenTitles[title]
+        ?: YakuScreen.Home
