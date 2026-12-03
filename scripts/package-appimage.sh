@@ -4,7 +4,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 APP_NAME="Yaku"
-VERSION="0.1.0"
+VERSION="$(sed -n 's/^appVersionName=//p' "$ROOT/gradle.properties")"
 ARCH="$(uname -m)"
 case "$ARCH" in
   x86_64|amd64) ARCH="x86_64" ;;
