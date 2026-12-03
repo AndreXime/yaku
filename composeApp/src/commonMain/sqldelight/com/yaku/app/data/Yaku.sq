@@ -224,6 +224,12 @@ CREATE TABLE workoutExercise (
 selectExercisesByPlan:
 SELECT * FROM workoutExercise WHERE plan_id = ? ORDER BY position ASC, id ASC;
 
+selectAllWorkoutExercises:
+SELECT * FROM workoutExercise ORDER BY plan_id ASC, position ASC, id ASC;
+
+selectLastSessionPerPlan:
+SELECT plan_id, MAX(finished_at) AS last_finished_at FROM workoutSession GROUP BY plan_id;
+
 insertWorkoutExercise:
 INSERT INTO workoutExercise(plan_id, name, sets, reps, load_kg, position)
 VALUES (?, ?, ?, ?, ?, ?);

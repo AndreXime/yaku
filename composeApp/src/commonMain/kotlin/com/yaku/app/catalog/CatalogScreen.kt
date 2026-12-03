@@ -24,6 +24,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.yaku.app.data.YakuDatabase
 import com.yaku.app.platform.matchesSearch
+import com.yaku.app.ui.rememberQuery
 import com.yaku.app.ui.VerticalLazyContainer
 import com.yaku.app.ui.WashiConfirmDialog
 import com.yaku.app.ui.WashiFilterChip
@@ -39,7 +40,8 @@ fun CatalogScreen(
     modifier: Modifier = Modifier,
 ) {
     val repository = remember(database) { CatalogRepository(database) }
-    var items by remember { mutableStateOf(repository.getAll()) }
+    val itemsQuery = rememberQuery(emptyList()) { repository.getAll() }
+    val items = itemsQuery.value
     var filter by rememberSaveable { mutableStateOf<CatalogStatus?>(null) }
     var title by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf("") }
@@ -51,9 +53,7 @@ fun CatalogScreen(
     var editRating by rememberSaveable { mutableStateOf("") }
     var confirmingDelete by remember { mutableStateOf(false) }
 
-    fun refresh() {
-        items = repository.getAll()
-    }
+    fun refresh() = itemsQuery.refresh()
 
     fun resetForm() {
         editingId = null
@@ -202,7 +202,7 @@ fun CatalogScreen(
         }
 
         if (visibleItems.isEmpty()) {
-            item {
+            if (itemsQuery.isLoaded) item {
                 Text(
                     text = if (items.isEmpty()) "Catálogo vazio" else "Nada encontrado",
                     style = MaterialTheme.typography.bodyLarge,

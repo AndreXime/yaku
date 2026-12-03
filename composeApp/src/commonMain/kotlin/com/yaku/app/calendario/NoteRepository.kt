@@ -23,7 +23,7 @@ class NoteRepository(private val db: YakuDatabase) {
             minute = note.triggerMinute().toLong(),
             notify = if (note.notify) 1L else 0L,
         )
-        return db.yakuQueries.selectAllCalendarNotes().executeAsList().maxOf { it.id }
+        return db.yakuQueries.selectLastInsertRowId().executeAsOne()
     }
 
     fun update(note: CalendarNote) {

@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import com.yaku.app.data.YakuDatabase
 import com.yaku.app.platform.epochNowMillis
 import com.yaku.app.platform.formatLocalDateBr
+import com.yaku.app.ui.rememberQuery
 import com.yaku.app.ui.VerticalLazyContainer
 import com.yaku.app.ui.WashiHairline
 import com.yaku.app.ui.WashiPrimaryButton
@@ -61,7 +62,8 @@ fun WorkoutScreen(
     modifier: Modifier = Modifier,
 ) {
     val repository = remember(database) { WorkoutRepository(database) }
-    var plans by remember { mutableStateOf(repository.listPlans()) }
+    val plansQuery = rememberQuery(emptyList()) { repository.listPlans() }
+    val plans = plansQuery.value
     var route by rememberSaveable(stateSaver = WorkoutRouteSaver) {
         mutableStateOf<WorkoutRoute>(WorkoutRoute.List)
     }
@@ -74,9 +76,7 @@ fun WorkoutScreen(
         }
     }
 
-    fun refresh() {
-        plans = repository.listPlans()
-    }
+    fun refresh() = plansQuery.refresh()
 
     when (val current = route) {
         WorkoutRoute.List -> VerticalLazyContainer(
@@ -117,7 +117,7 @@ fun WorkoutScreen(
             }
             item { WashiHairline() }
             if (plans.isEmpty()) {
-                item {
+                if (plansQuery.isLoaded) item {
                     Text(
                         text = "Nenhum treino ainda.",
                         style = MaterialTheme.typography.bodyLarge,

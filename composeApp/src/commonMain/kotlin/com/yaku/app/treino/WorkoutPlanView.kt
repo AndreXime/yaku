@@ -11,6 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -25,6 +26,8 @@ import com.yaku.app.ui.WashiHairline
 import com.yaku.app.ui.WashiPrimaryButton
 import com.yaku.app.ui.WashiSheetHeader
 import com.yaku.app.ui.WashiTextButton
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 private val BlankExercise = WorkoutExercise(name = "", sets = 3, reps = 10, loadKg = 0.0)
 
@@ -60,8 +63,8 @@ fun WorkoutPlanView(
     }
     var exerciseToRemoveId by rememberSaveable(plan.id) { mutableStateOf<Long?>(null) }
     var confirmingDelete by rememberSaveable(plan.id) { mutableStateOf(false) }
-    val sessions = remember(plan.id, plan.lastFinishedAtEpochMillis) {
-        repository.recentSessions(plan.id)
+    val sessions by produceState<List<WorkoutSession>?>(null, plan.id, plan.lastFinishedAtEpochMillis) {
+        value = withContext(Dispatchers.IO) { repository.recentSessions(plan.id) }
     }
 
     VerticalScrollContainer(
@@ -171,14 +174,15 @@ fun WorkoutPlanView(
         )
 
         Text("Últimos treinos", style = MaterialTheme.typography.titleMedium)
-        if (sessions.isEmpty()) {
+        val loadedSessions = sessions
+        if (loadedSessions?.isEmpty() == true) {
             Text(
                 text = "Nenhum treino concluído ainda.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         } else {
-            sessions.forEach { session ->
+            loadedSessions?.forEach { session ->
                 Column {
                     Text(
                         text = formatLocalDateBr(session.finishedAtEpochMillis),

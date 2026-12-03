@@ -29,6 +29,7 @@ import com.yaku.app.data.YakuDatabase
 import com.yaku.app.platform.formatIsoDateBr
 import com.yaku.app.platform.localIsoDate
 import com.yaku.app.platform.parseDateBrToIso
+import com.yaku.app.ui.rememberQuery
 import com.yaku.app.ui.VerticalLazyContainer
 import com.yaku.app.ui.WashiConfirmDialog
 import com.yaku.app.ui.WashiFilterChip
@@ -44,7 +45,8 @@ fun ExpensesScreen(
     modifier: Modifier = Modifier,
 ) {
     val repository = remember(database) { ExpenseRepository(database) }
-    var entries by remember { mutableStateOf(repository.getAll()) }
+    val entriesQuery = rememberQuery(emptyList()) { repository.getAll() }
+    val entries = entriesQuery.value
     var monthFilter by rememberSaveable { mutableStateOf<String?>(null) }
     var editingId by rememberSaveable { mutableStateOf<Long?>(null) }
     var amountInput by rememberSaveable { mutableStateOf("") }
@@ -53,9 +55,7 @@ fun ExpensesScreen(
     var entryType by rememberSaveable { mutableStateOf(EntryType.Expense) }
     var confirmingDelete by remember { mutableStateOf(false) }
 
-    fun refresh() {
-        entries = repository.getAll()
-    }
+    fun refresh() = entriesQuery.refresh()
 
     fun resetForm() {
         editingId = null
@@ -249,7 +249,7 @@ fun ExpensesScreen(
         }
 
         if (visibleEntries.isEmpty()) {
-            item {
+            if (entriesQuery.isLoaded) item {
                 Text(
                     text = "Nenhum lançamento",
                     style = MaterialTheme.typography.bodyLarge,

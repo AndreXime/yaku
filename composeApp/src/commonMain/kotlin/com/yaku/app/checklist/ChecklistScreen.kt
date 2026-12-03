@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.yaku.app.data.YakuDatabase
+import com.yaku.app.ui.rememberQuery
 import com.yaku.app.ui.VerticalLazyContainer
 import com.yaku.app.ui.WashiHairline
 import com.yaku.app.ui.WashiPrimaryButton
@@ -35,14 +36,13 @@ fun ChecklistScreen(
     modifier: Modifier = Modifier,
 ) {
     val repository = remember(database) { ChecklistRepository(database) }
-    var items by remember { mutableStateOf(repository.getAll()) }
+    val itemsQuery = rememberQuery(emptyList()) { repository.getAll() }
+    val items = itemsQuery.value
     var draft by rememberSaveable { mutableStateOf("") }
     var editingId by rememberSaveable { mutableStateOf<Long?>(null) }
     var editText by rememberSaveable { mutableStateOf("") }
 
-    fun refresh() {
-        items = repository.getAll()
-    }
+    fun refresh() = itemsQuery.refresh()
 
     VerticalLazyContainer(
         modifier = modifier.fillMaxSize(),
@@ -91,12 +91,14 @@ fun ChecklistScreen(
         }
         item { WashiHairline() }
         if (items.isEmpty()) {
-            item {
-                Text(
-                    text = "Nenhum item ainda.",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            if (itemsQuery.isLoaded) {
+                item {
+                    Text(
+                        text = "Nenhum item ainda.",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         } else {
             items(items, key = { it.id }) { item ->

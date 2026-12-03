@@ -22,7 +22,7 @@ class AlarmRepository(private val db: YakuDatabase) {
             vibrate = if (item.vibrate) 1L else 0L,
             enabled = if (item.enabled) 1L else 0L,
         )
-        return db.yakuQueries.selectAllAlarms().executeAsList().maxOf { it.id }
+        return db.yakuQueries.selectLastInsertRowId().executeAsOne()
     }
 
     fun update(item: AlarmItem) {

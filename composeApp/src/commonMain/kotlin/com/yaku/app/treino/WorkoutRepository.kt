@@ -5,23 +5,26 @@ import com.yaku.app.data.WorkoutSessionSet as WorkoutSessionSetEntity
 import com.yaku.app.data.YakuDatabase
 
 class WorkoutRepository(private val db: YakuDatabase) {
-    fun listPlans(): List<WorkoutPlan> =
-        db.yakuQueries.selectAllWorkoutPlans().executeAsList().map { plan ->
+    fun listPlans(): List<WorkoutPlan> {
+        val exercisesByPlan = db.yakuQueries.selectAllWorkoutExercises().executeAsList()
+            .groupBy({ it.plan_id }, { it.toModel() })
+        val lastFinishedByPlan = db.yakuQueries.selectLastSessionPerPlan().executeAsList()
+            .associate { it.plan_id to it.last_finished_at }
+        return db.yakuQueries.selectAllWorkoutPlans().executeAsList().map { plan ->
             WorkoutPlan(
                 id = plan.id,
                 name = plan.name,
-                exercises = exercisesOf(plan.id),
-                lastFinishedAtEpochMillis = db.yakuQueries
-                    .selectRecentWorkoutSessions(planId = plan.id, sessionLimit = 1L)
-                    .executeAsOneOrNull()
-                    ?.finished_at,
+                exercises = exercisesByPlan[plan.id].orEmpty(),
+                lastFinishedAtEpochMillis = lastFinishedByPlan[plan.id],
             )
         }
-
-    fun createPlan(name: String): Long {
-        db.yakuQueries.insertWorkoutPlan(name = name.trim())
-        return db.yakuQueries.selectAllWorkoutPlans().executeAsList().maxOf { it.id }
     }
+
+    fun createPlan(name: String): Long =
+        db.yakuQueries.transactionWithResult {
+            db.yakuQueries.insertWorkoutPlan(name = name.trim())
+            db.yakuQueries.selectLastInsertRowId().executeAsOne()
+        }
 
     fun renamePlan(id: Long, name: String) {
         db.yakuQueries.updateWorkoutPlanName(name = name.trim(), id = id)

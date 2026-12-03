@@ -24,6 +24,7 @@ import com.yaku.app.data.YakuDatabase
 import com.yaku.app.platform.epochNowMillis
 import com.yaku.app.platform.formatLocalDateBr
 import com.yaku.app.platform.matchesSearch
+import com.yaku.app.ui.rememberQuery
 import com.yaku.app.ui.VerticalLazyContainer
 import com.yaku.app.ui.VerticalScrollContainer
 import com.yaku.app.ui.WashiConfirmDialog
@@ -55,21 +56,21 @@ fun QuickNotesScreen(
     modifier: Modifier = Modifier,
 ) {
     val repository = remember(database) { QuickNoteRepository(database) }
-    var notes by remember { mutableStateOf(repository.list()) }
+    val notesQuery = rememberQuery(emptyList()) { repository.list() }
+    val notes = notesQuery.value
+    var lastSaved by remember { mutableStateOf<Pair<String, String>?>(null) }
     var draft by rememberSaveable(stateSaver = QuickNoteDraftSaver) { mutableStateOf<QuickNote?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
     var confirmingDelete by remember { mutableStateOf(false) }
 
-    fun refresh() {
-        notes = repository.list()
-    }
+    fun refresh() = notesQuery.refresh()
 
     fun persist(note: QuickNote): Long? {
         if (note.isBlank()) return null
-        val stored = notes.firstOrNull { it.id == note.id }
-        val unchanged = stored != null && stored.title == note.title.trim() && stored.body == note.body
-        if (unchanged) return note.id
+        val snapshot = note.title.trim() to note.body
+        if (snapshot == lastSaved) return note.id
         val id = repository.save(note, epochNowMillis())
+        lastSaved = snapshot
         refresh()
         return id
     }
@@ -135,7 +136,10 @@ fun QuickNotesScreen(
         item {
             WashiPrimaryButton(
                 text = "Nova nota",
-                onClick = { draft = QuickNote(title = "", body = "", updatedAtEpochMillis = 0L) },
+                onClick = {
+                    lastSaved = null
+                    draft = QuickNote(title = "", body = "", updatedAtEpochMillis = 0L)
+                },
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -152,7 +156,7 @@ fun QuickNotesScreen(
         }
         item { WashiHairline() }
         if (visibleNotes.isEmpty()) {
-            item {
+            if (notesQuery.isLoaded) item {
                 Text(
                     text = if (notes.isEmpty()) "Nenhuma nota ainda." else "Nenhuma nota encontrada.",
                     style = MaterialTheme.typography.bodyLarge,
@@ -164,7 +168,10 @@ fun QuickNotesScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { draft = note },
+                        .clickable {
+                            lastSaved = note.title.trim() to note.body
+                            draft = note
+                        },
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Text(
