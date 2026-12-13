@@ -7,3 +7,7 @@ import androidx.compose.ui.unit.dp
 actual val PdfPageContentScale: ContentScale = ContentScale.Fit
 
 actual val PdfPageMaxWidth: Dp = 900.dp
+
+actual val PdfShowsPageButtons: Boolean = true
+
+actual val PdfShowsZoomButtons: Boolean = true
