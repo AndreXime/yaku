@@ -2,9 +2,6 @@ package com.yaku.app.hub
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
-import androidx.compose.material.icons.filled.Calculate
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Dialpad
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.FitnessCenter
@@ -53,14 +50,8 @@ val hubCards = listOf(
         icon = Icons.Filled.SwapHoriz,
     ),
     HubCard(
-        title = "Contas",
-        description = "Porcentagem e juros.",
-        destination = YakuScreen.Contas,
-        icon = Icons.Filled.Calculate,
-    ),
-    HubCard(
         title = "Calculadora",
-        description = "Básica e científica.",
+        description = "Básica, científica, porcentagem e juros.",
         destination = YakuScreen.Calculator,
         icon = Icons.Filled.Dialpad,
     ),
@@ -71,20 +62,14 @@ val hubCards = listOf(
         icon = Icons.Filled.AccessAlarm,
     ),
     HubCard(
-        title = "Datas",
-        description = "Diferença e soma de dias.",
-        destination = YakuScreen.Datas,
-        icon = Icons.Filled.CalendarMonth,
-    ),
-    HubCard(
         title = "Calendário",
-        description = "Feriados, datas e anotações.",
+        description = "Feriados, anotações e cálculo de datas.",
         destination = YakuScreen.Calendario,
         icon = Icons.Filled.Event,
     ),
     HubCard(
         title = "Notas rápidas",
-        description = "Textos curtos salvos no aparelho.",
+        description = "Textos e checklist salvos no aparelho.",
         destination = YakuScreen.QuickNotes,
         icon = Icons.Filled.EditNote,
     ),
@@ -93,12 +78,6 @@ val hubCards = listOf(
         description = "Treinos de academia, séries e cargas.",
         destination = YakuScreen.Treino,
         icon = Icons.Filled.FitnessCenter,
-    ),
-    HubCard(
-        title = "Checklist rápida",
-        description = "Lista local simples.",
-        destination = YakuScreen.Checklist,
-        icon = Icons.Filled.Checklist,
     ),
     HubCard(
         title = "QR Code",
@@ -129,6 +108,9 @@ val hubCards = listOf(
 private val legacyScreenTitles = mapOf(
     "Controle de gastos" to YakuScreen.Expenses,
     "Gerador de senhas" to YakuScreen.Passwords,
+    "Contas" to YakuScreen.Calculator,
+    "Datas" to YakuScreen.Calendario,
+    "Checklist rápida" to YakuScreen.QuickNotes,
 )
 
 fun yakuScreenFromTitle(title: String): YakuScreen =

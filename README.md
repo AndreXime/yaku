@@ -8,14 +8,11 @@ Hub Kotlin Multiplatform (Compose) para Android e Desktop, com mini apps do dia 
 - **Catálogo** — qualquer item para acompanhar e avaliar
 - **Gerador de senhas** — tamanho e charset configuráveis, com cópia
 - **Conversor** — unidades, moedas e bases numéricas
-- **Contas** — porcentagem e juros
-- **Calculadora** — básica com faixa científica
+- **Calculadora** — básica, científica, porcentagem e juros
 - **Relógio** — alarme (Android), cronômetro e timer
-- **Datas** — diferença e soma de dias
-- **Calendário** — feriados, datas comemorativas e anotações com lembrete
-- **Notas rápidas** — textos curtos salvos no aparelho
+- **Calendário** — feriados, anotações e cálculo de datas
+- **Notas rápidas** — textos e checklist salvos no aparelho
 - **Treino** — planos de academia com séries, repetições, cargas e histórico
-- **Checklist rápida** — lista local persistida
 - **QR Code** — gerar e salvar PNG
 - **Imagens** — comprimir, redimensionar e converter (PNG / JPG / WebP)
 - **Configurações** — miniapps no hub, exportar e importar dados

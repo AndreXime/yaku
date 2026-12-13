@@ -11,6 +11,8 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -40,11 +42,14 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.yaku.app.contas.InvestmentSection
+import com.yaku.app.contas.PercentageSection
 import com.yaku.app.theme.YakuInk
 import com.yaku.app.theme.YakuLacquer
 import com.yaku.app.theme.YakuOnLacquer
 import com.yaku.app.theme.YakuSumi
 import com.yaku.app.theme.YakuSurface
+import com.yaku.app.ui.VerticalScrollContainer
 import com.yaku.app.ui.WashiFilterChip
 import com.yaku.app.ui.WashiHairline
 import com.yaku.app.ui.WashiSheetHeader
@@ -52,11 +57,90 @@ import com.yaku.app.ui.WashiSheetHeader
 private val KeypadMaxWidth = 360.dp
 private val KeyHeight = 52.dp
 
+private enum class CalculatorTool {
+    Basic,
+    Scientific,
+    Percentage,
+    Investment,
+}
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CalculatorScreen(modifier: Modifier = Modifier) {
+    var tool by remember { mutableStateOf(CalculatorTool.Basic) }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = 24.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        WashiSheetHeader(
+            title = "Calculadora",
+            subtitle = "Básica, científica, porcentagem e juros",
+        )
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            WashiFilterChip(
+                selected = tool == CalculatorTool.Basic,
+                onClick = { tool = CalculatorTool.Basic },
+                label = "Básica",
+            )
+            WashiFilterChip(
+                selected = tool == CalculatorTool.Scientific,
+                onClick = { tool = CalculatorTool.Scientific },
+                label = "Científica",
+            )
+            WashiFilterChip(
+                selected = tool == CalculatorTool.Percentage,
+                onClick = { tool = CalculatorTool.Percentage },
+                label = "Porcentagem",
+            )
+            WashiFilterChip(
+                selected = tool == CalculatorTool.Investment,
+                onClick = { tool = CalculatorTool.Investment },
+                label = "Juros",
+            )
+        }
+        WashiHairline()
+        when (tool) {
+            CalculatorTool.Basic, CalculatorTool.Scientific -> CalculatorKeypad(
+                scientificOpen = tool == CalculatorTool.Scientific,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
+            )
+            CalculatorTool.Percentage -> VerticalScrollContainer(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
+                contentPadding = PaddingValues(bottom = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp),
+            ) {
+                PercentageSection()
+            }
+            CalculatorTool.Investment -> VerticalScrollContainer(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
+                contentPadding = PaddingValues(bottom = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp),
+            ) {
+                InvestmentSection()
+            }
+        }
+    }
+}
+
+@Composable
+private fun CalculatorKeypad(
+    scientificOpen: Boolean,
+    modifier: Modifier = Modifier,
+) {
     val engine = remember { CalculatorEngine() }
     var state by remember { mutableStateOf(engine.snapshot()) }
-    var scientificOpen by remember { mutableStateOf(false) }
     val historyState = rememberLazyListState()
 
     LaunchedEffect(state.history.size) {
@@ -70,16 +154,9 @@ fun CalculatorScreen(modifier: Modifier = Modifier) {
     }
 
     Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(horizontal = 24.dp, vertical = 16.dp),
+        modifier = modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        WashiSheetHeader(
-            title = "Calculadora",
-            subtitle = "Básica com faixa científica",
-        )
-
         if (state.history.isNotEmpty()) {
             LazyColumn(
                 state = historyState,
@@ -125,22 +202,6 @@ fun CalculatorScreen(modifier: Modifier = Modifier) {
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .widthIn(max = KeypadMaxWidth)
-                .align(Alignment.CenterHorizontally),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            WashiFilterChip(
-                selected = scientificOpen,
-                onClick = { scientificOpen = !scientificOpen },
-                label = if (scientificOpen) "Básica" else "Científica",
-            )
-            Spacer(modifier = Modifier.weight(1f))
-        }
 
         Spacer(modifier = Modifier.weight(1f))
 

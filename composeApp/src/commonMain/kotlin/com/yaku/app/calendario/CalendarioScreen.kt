@@ -1,6 +1,8 @@
 package com.yaku.app.calendario
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,9 +18,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.yaku.app.data.YakuDatabase
+import com.yaku.app.datas.DatasCalculator
 import com.yaku.app.theme.YakuLacquer
 import com.yaku.app.theme.YakuSumi
 import com.yaku.app.ui.VerticalScrollContainer
+import com.yaku.app.ui.WashiFilterChip
 import com.yaku.app.ui.WashiHairline
 import com.yaku.app.ui.WashiPrimaryButton
 import com.yaku.app.ui.WashiSheetHeader
@@ -35,7 +39,12 @@ import kotlinx.datetime.number
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 
-@OptIn(ExperimentalTime::class)
+private enum class CalendarioTool {
+    Month,
+    Calculate,
+}
+
+@OptIn(ExperimentalTime::class, ExperimentalLayoutApi::class)
 @Composable
 fun CalendarioScreen(
     database: YakuDatabase,
@@ -59,6 +68,7 @@ fun CalendarioScreen(
     var loading by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<CalendarNote?>(null) }
     var creating by remember { mutableStateOf(false) }
+    var tool by remember { mutableStateOf(CalendarioTool.Month) }
 
     fun refreshNotes() {
         notesQuery.refresh()
@@ -109,9 +119,28 @@ fun CalendarioScreen(
     ) {
         WashiSheetHeader(
             title = "Calendário",
-            subtitle = "Feriados, datas e anotações",
+            subtitle = "Feriados, anotações e cálculo de datas",
         )
 
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            WashiFilterChip(
+                selected = tool == CalendarioTool.Month,
+                onClick = { tool = CalendarioTool.Month },
+                label = "Mês",
+            )
+            WashiFilterChip(
+                selected = tool == CalendarioTool.Calculate,
+                onClick = { tool = CalendarioTool.Calculate },
+                label = "Calcular",
+            )
+        }
+
+        if (tool == CalendarioTool.Calculate) {
+            DatasCalculator()
+        } else {
         MonthNavigation(
             monthLabel = monthTitlePt(visibleYear, visibleMonth),
             onPrevious = {
@@ -221,6 +250,7 @@ fun CalendarioScreen(
                     null
                 },
             )
+        }
         }
     }
 }

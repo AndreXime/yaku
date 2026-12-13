@@ -4,8 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
@@ -20,57 +18,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import com.yaku.app.ui.VerticalScrollContainer
-import com.yaku.app.ui.WashiFilterChip
 import com.yaku.app.ui.WashiHairline
-import com.yaku.app.ui.WashiSheetHeader
 import kotlin.math.round
 
-private enum class ContasSection {
-    Percentage,
-    Investment,
-}
-
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ContasScreen(modifier: Modifier = Modifier) {
-    var section by remember { mutableStateOf(ContasSection.Percentage) }
-
-    VerticalScrollContainer(
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(24.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
-    ) {
-        WashiSheetHeader(
-            title = "Contas",
-            subtitle = "Porcentagem e juros",
-        )
-
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            ContasSection.entries.forEach { item ->
-                WashiFilterChip(
-                    selected = section == item,
-                    onClick = { section = item },
-                    label = item.label(),
-                )
-            }
-        }
-
-        WashiHairline()
-
-        when (section) {
-            ContasSection.Percentage -> PercentageSection()
-            ContasSection.Investment -> InvestmentSection()
-        }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun PercentageSection() {
+internal fun PercentageSection() {
     var percentOfPercent by remember { mutableStateOf("") }
     var percentOfValue by remember { mutableStateOf("") }
 
@@ -350,7 +303,7 @@ private fun InlineNumberField(
 }
 
 @Composable
-private fun InvestmentSection() {
+internal fun InvestmentSection() {
     var principalInput by remember { mutableStateOf("") }
     var rateInput by remember { mutableStateOf("") }
     var yearsInput by remember { mutableStateOf("") }
@@ -455,11 +408,6 @@ private fun twoNumberResult(
         return "Valores inválidos"
     }
     return compute(first, second) ?: "Valores inválidos"
-}
-
-private fun ContasSection.label(): String = when (this) {
-    ContasSection.Percentage -> "Porcentagem"
-    ContasSection.Investment -> "Investimento"
 }
 
 private fun formatNumber(value: Double): String {

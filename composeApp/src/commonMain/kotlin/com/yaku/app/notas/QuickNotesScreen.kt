@@ -3,6 +3,8 @@ package com.yaku.app.notas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.items
@@ -20,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.yaku.app.checklist.ChecklistScreen
 import com.yaku.app.data.YakuDatabase
 import com.yaku.app.platform.epochNowMillis
 import com.yaku.app.platform.formatLocalDateBr
@@ -28,6 +31,7 @@ import com.yaku.app.ui.rememberQuery
 import com.yaku.app.ui.VerticalLazyContainer
 import com.yaku.app.ui.VerticalScrollContainer
 import com.yaku.app.ui.WashiConfirmDialog
+import com.yaku.app.ui.WashiFilterChip
 import com.yaku.app.ui.WashiHairline
 import com.yaku.app.ui.WashiPrimaryButton
 import com.yaku.app.ui.WashiSheetHeader
@@ -36,6 +40,11 @@ import com.yaku.app.ui.YakuBackHandler
 import kotlinx.coroutines.delay
 
 private const val AutosaveDelayMillis = 600L
+
+private enum class NotesTool {
+    Notes,
+    Checklist,
+}
 
 private val QuickNoteDraftSaver = Saver<QuickNote?, Any>(
     save = { note -> note?.let { listOf(it.id, it.title, it.body, it.updatedAtEpochMillis) } },
@@ -62,6 +71,7 @@ fun QuickNotesScreen(
     var draft by rememberSaveable(stateSaver = QuickNoteDraftSaver) { mutableStateOf<QuickNote?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
     var confirmingDelete by remember { mutableStateOf(false) }
+    var tool by remember { mutableStateOf(NotesTool.Notes) }
 
     fun refresh() = notesQuery.refresh()
 
@@ -120,6 +130,15 @@ fun QuickNotesScreen(
         return
     }
 
+    if (tool == NotesTool.Checklist) {
+        ChecklistScreen(
+            database = database,
+            modifier = modifier,
+            header = { NotesHubHeader(tool = tool, onToolChange = { tool = it }) },
+        )
+        return
+    }
+
     val visibleNotes = notes.filter { matchesSearch(query, it.title, it.body) }
 
     VerticalLazyContainer(
@@ -128,10 +147,7 @@ fun QuickNotesScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         item {
-            WashiSheetHeader(
-                title = "Notas rápidas",
-                subtitle = "Textos curtos salvos no aparelho",
-            )
+            NotesHubHeader(tool = tool, onToolChange = { tool = it })
         }
         item {
             WashiPrimaryButton(
@@ -197,6 +213,35 @@ fun QuickNotesScreen(
                 }
                 WashiHairline()
             }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun NotesHubHeader(
+    tool: NotesTool,
+    onToolChange: (NotesTool) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        WashiSheetHeader(
+            title = "Notas rápidas",
+            subtitle = "Textos e checklist no aparelho",
+        )
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            WashiFilterChip(
+                selected = tool == NotesTool.Notes,
+                onClick = { onToolChange(NotesTool.Notes) },
+                label = "Notas",
+            )
+            WashiFilterChip(
+                selected = tool == NotesTool.Checklist,
+                onClick = { onToolChange(NotesTool.Checklist) },
+                label = "Checklist",
+            )
         }
     }
 }

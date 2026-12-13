@@ -32,11 +32,8 @@ import androidx.compose.ui.unit.dp
 import com.yaku.app.calculadora.CalculatorScreen
 import com.yaku.app.calendario.CalendarioScreen
 import com.yaku.app.catalog.CatalogScreen
-import com.yaku.app.checklist.ChecklistScreen
-import com.yaku.app.contas.ContasScreen
 import com.yaku.app.converter.ConverterScreen
 import com.yaku.app.data.YakuDatabase
-import com.yaku.app.datas.DatasScreen
 import com.yaku.app.expenses.ExpensesScreen
 import com.yaku.app.hub.HomeScreen
 import com.yaku.app.hub.yakuScreenFromTitle
@@ -165,13 +162,11 @@ fun App(
                                     database = database,
                                     modifier = Modifier.fillMaxSize(),
                                 )
-                                YakuScreen.Contas -> ContasScreen(modifier = Modifier.fillMaxSize())
                                 YakuScreen.Calculator -> CalculatorScreen(modifier = Modifier.fillMaxSize())
                                 YakuScreen.Relogio -> RelogioScreen(
                                     database = database,
                                     modifier = Modifier.fillMaxSize(),
                                 )
-                                YakuScreen.Datas -> DatasScreen(modifier = Modifier.fillMaxSize())
                                 YakuScreen.Calendario -> CalendarioScreen(
                                     database = database,
                                     modifier = Modifier.fillMaxSize(),
@@ -181,10 +176,6 @@ fun App(
                                     modifier = Modifier.fillMaxSize(),
                                 )
                                 YakuScreen.Treino -> WorkoutScreen(
-                                    database = database,
-                                    modifier = Modifier.fillMaxSize(),
-                                )
-                                YakuScreen.Checklist -> ChecklistScreen(
                                     database = database,
                                     modifier = Modifier.fillMaxSize(),
                                 )

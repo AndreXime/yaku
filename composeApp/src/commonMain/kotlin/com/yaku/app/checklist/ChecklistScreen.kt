@@ -27,13 +27,13 @@ import com.yaku.app.ui.rememberQuery
 import com.yaku.app.ui.VerticalLazyContainer
 import com.yaku.app.ui.WashiHairline
 import com.yaku.app.ui.WashiPrimaryButton
-import com.yaku.app.ui.WashiSheetHeader
 import com.yaku.app.ui.WashiTextButton
 
 @Composable
 fun ChecklistScreen(
     database: YakuDatabase,
     modifier: Modifier = Modifier,
+    header: @Composable () -> Unit,
 ) {
     val repository = remember(database) { ChecklistRepository(database) }
     val itemsQuery = rememberQuery(emptyList()) { repository.getAll() }
@@ -49,12 +49,7 @@ fun ChecklistScreen(
         contentPadding = PaddingValues(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        item {
-            WashiSheetHeader(
-                title = "Checklist rápida",
-                subtitle = "Toque no texto de um item para editar",
-            )
-        }
+        item { header() }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
