@@ -35,14 +35,12 @@ import com.yaku.app.catalog.CatalogScreen
 import com.yaku.app.checklist.ChecklistScreen
 import com.yaku.app.contas.ContasScreen
 import com.yaku.app.converter.ConverterScreen
-import com.yaku.app.cores.CoresScreen
 import com.yaku.app.data.YakuDatabase
 import com.yaku.app.datas.DatasScreen
 import com.yaku.app.expenses.ExpensesScreen
 import com.yaku.app.hub.HomeScreen
 import com.yaku.app.hub.yakuScreenFromTitle
 import com.yaku.app.imagens.ImagensScreen
-import com.yaku.app.limpeza.LimpezaScreen
 import com.yaku.app.navigation.YakuScreen
 import com.yaku.app.notas.QuickNotesScreen
 import com.yaku.app.passwords.PasswordsScreen
@@ -50,7 +48,6 @@ import com.yaku.app.pdf.hasInboundPdf
 import com.yaku.app.pdf.observeInboundPdf
 import com.yaku.app.pdf.PdfScreen
 import com.yaku.app.settings.SettingsScreen
-import com.yaku.app.sorteio.SorteioScreen
 import com.yaku.app.treino.WorkoutScreen
 import com.yaku.app.qrcode.QrCodeScreen
 import com.yaku.app.theme.YakuContentMaxWidth
@@ -170,7 +167,6 @@ fun App(
                                 )
                                 YakuScreen.Contas -> ContasScreen(modifier = Modifier.fillMaxSize())
                                 YakuScreen.Calculator -> CalculatorScreen(modifier = Modifier.fillMaxSize())
-                                YakuScreen.Limpeza -> LimpezaScreen(modifier = Modifier.fillMaxSize())
                                 YakuScreen.Relogio -> RelogioScreen(
                                     database = database,
                                     modifier = Modifier.fillMaxSize(),
@@ -188,13 +184,11 @@ fun App(
                                     database = database,
                                     modifier = Modifier.fillMaxSize(),
                                 )
-                                YakuScreen.Sorteio -> SorteioScreen(modifier = Modifier.fillMaxSize())
                                 YakuScreen.Checklist -> ChecklistScreen(
                                     database = database,
                                     modifier = Modifier.fillMaxSize(),
                                 )
                                 YakuScreen.QrCode -> QrCodeScreen(modifier = Modifier.fillMaxSize())
-                                YakuScreen.Cores -> CoresScreen(modifier = Modifier.fillMaxSize())
                                 YakuScreen.Imagens -> ImagensScreen(modifier = Modifier.fillMaxSize())
                                 YakuScreen.Pdf -> PdfScreen(
                                     modifier = Modifier.fillMaxSize(),

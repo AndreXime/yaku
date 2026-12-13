@@ -1,13 +1,10 @@
 package com.yaku.app.hub
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Notes
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Checklist
-import androidx.compose.material.icons.filled.ColorLens
-import androidx.compose.material.icons.filled.Casino
 import androidx.compose.material.icons.filled.Dialpad
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.FitnessCenter
@@ -68,12 +65,6 @@ val hubCards = listOf(
         icon = Icons.Filled.Dialpad,
     ),
     HubCard(
-        title = "Limpeza de texto",
-        description = "Espaços, acentos, maiúsculas.",
-        destination = YakuScreen.Limpeza,
-        icon = Icons.AutoMirrored.Filled.Notes,
-    ),
-    HubCard(
         title = "Relógio",
         description = "Alarme, cronômetro e timer.",
         destination = YakuScreen.Relogio,
@@ -104,12 +95,6 @@ val hubCards = listOf(
         icon = Icons.Filled.FitnessCenter,
     ),
     HubCard(
-        title = "Sorteio",
-        description = "Sorteia nomes da sua lista.",
-        destination = YakuScreen.Sorteio,
-        icon = Icons.Filled.Casino,
-    ),
-    HubCard(
         title = "Checklist rápida",
         description = "Lista local simples.",
         destination = YakuScreen.Checklist,
@@ -120,12 +105,6 @@ val hubCards = listOf(
         description = "Gerar e salvar como PNG.",
         destination = YakuScreen.QrCode,
         icon = Icons.Filled.QrCode2,
-    ),
-    HubCard(
-        title = "Cores",
-        description = "Seletor, roda, cartelas e nomes HTML.",
-        destination = YakuScreen.Cores,
-        icon = Icons.Filled.ColorLens,
     ),
     HubCard(
         title = "Imagens",
